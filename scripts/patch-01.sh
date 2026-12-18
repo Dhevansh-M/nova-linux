@@ -102,6 +102,8 @@ find \
     -type f ! -name "*.png" -exec sed -i 's/\r$//' {} +
 
 chmod 0755 "${MNT}/squashfs-root/usr/local/bin/nova-welcome" "${MNT}/squashfs-root/usr/local/bin/nova-session-init"
+chmod 0755 "${MNT}/squashfs-root/usr/share/gnome-shell/extensions/nova-launchpad@novalinux.org"
+chmod 0644 "${MNT}/squashfs-root/usr/share/gnome-shell/extensions/nova-launchpad@novalinux.org"/*
 chmod 0440 "${MNT}/squashfs-root/etc/sudoers.d/99-nova-nopasswd"
 echo "Asia/Kolkata" > "${MNT}/squashfs-root/etc/timezone"
 ln -sf /usr/share/zoneinfo/Asia/Kolkata "${MNT}/squashfs-root/etc/localtime"
@@ -109,11 +111,17 @@ ln -sf /usr/share/zoneinfo/Asia/Kolkata "${MNT}/squashfs-root/etc/localtime"
 mount --bind /dev "${MNT}/squashfs-root/dev"
 mount --bind /proc "${MNT}/squashfs-root/proc"
 mount --bind /sys "${MNT}/squashfs-root/sys"
+cp /etc/resolv.conf "${MNT}/squashfs-root/etc/resolv.conf"
 chroot "${MNT}/squashfs-root" bash -c "
+    DEBIAN_FRONTEND=noninteractive apt-get update -qq
+    DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends squashfs-tools efibootmgr grub2-common
+    apt-get clean
+    rm -rf /var/lib/apt/lists/*
     printf 'tzdata tzdata/Areas select Asia\ntzdata tzdata/Zones/Asia select Kolkata\n' | debconf-set-selections
     systemctl enable nova-timezone.service || true
     dconf update
 "
+rm -f "${MNT}/squashfs-root/etc/resolv.conf"
 umount "${MNT}/squashfs-root/sys" "${MNT}/squashfs-root/proc" "${MNT}/squashfs-root/dev"
 
 echo "[NOVA] Repacking filesystem.squashfs..."

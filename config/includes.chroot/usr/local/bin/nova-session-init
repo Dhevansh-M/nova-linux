@@ -24,7 +24,6 @@ if command -v gnome-extensions >/dev/null 2>&1; then
         user-theme@gnome-shell-extensions.gcampax.github.com \
         dash-to-dock@micxgx.gmail.com \
         blur-my-shell@aunetx \
-        arcmenu@arcmenu.com \
         ubuntu-appindicators@ubuntu.com \
         drive-menu@gnome-shell-extensions.gcampax.github.com \
         GPaste@gnome-shell-extensions.gnome.org \
@@ -32,4 +31,5 @@ if command -v gnome-extensions >/dev/null 2>&1; then
         nova-launchpad@novalinux.org; do
         gnome-extensions enable "$ext" 2>/dev/null || true
     done
+    gnome-extensions disable arcmenu@arcmenu.com 2>/dev/null || true
 fi

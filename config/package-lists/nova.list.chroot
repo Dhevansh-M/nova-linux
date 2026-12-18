@@ -13,6 +13,9 @@ sudo
 locales
 grub-pc-bin
 grub-efi-amd64-bin
+grub2-common
+efibootmgr
+squashfs-tools
 plymouth
 plymouth-label
 plymouth-x11

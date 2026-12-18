@@ -40,7 +40,7 @@ two-finger-scrolling-enabled=true
 
 [org/gnome/shell]
 disable-user-extensions=false
-enabled-extensions=['user-theme@gnome-shell-extensions.gcampax.github.com', 'dash-to-dock@micxgx.gmail.com', 'blur-my-shell@aunetx', 'arcmenu@arcmenu.com', 'ubuntu-appindicators@ubuntu.com', 'drive-menu@gnome-shell-extensions.gcampax.github.com', 'GPaste@gnome-shell-extensions.gnome.org', 'system-monitor@gnome-shell-extensions.gcampax.github.com', 'nova-launchpad@novalinux.org']
+enabled-extensions=['user-theme@gnome-shell-extensions.gcampax.github.com', 'dash-to-dock@micxgx.gmail.com', 'blur-my-shell@aunetx', 'ubuntu-appindicators@ubuntu.com', 'drive-menu@gnome-shell-extensions.gcampax.github.com', 'GPaste@gnome-shell-extensions.gnome.org', 'system-monitor@gnome-shell-extensions.gcampax.github.com', 'nova-launchpad@novalinux.org']
 favorite-apps=['org.gnome.Nautilus.desktop', 'firefox-esr.desktop', 'org.gnome.Console.desktop', 'org.gnome.TextEditor.desktop', 'libreoffice-writer.desktop', 'io.bassi.Amberol.desktop', 'org.gnome.Settings.desktop', 'synaptic.desktop', 'calamares-install-debian.desktop']
 
 [org/gnome/nautilus/preferences]
