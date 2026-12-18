@@ -20,7 +20,7 @@ terminal-font: "Unifont Regular 16"
   width = 360
   height = 24
   align = "center"
-  text = "NOVA Linux 1.0 (Horizon)"
+  text = "NOVA Linux 0.1 (Horizon)"
   font = "Unifont Regular 16"
   color = "#f0f4ff"
 }

@@ -1,0 +1,35 @@
+#!/bin/bash
+# Ensure NOVA extensions, circular button CSS, and dconf defaults are active on first user login.
+set -euo pipefail
+
+mkdir -p "$HOME/.config/gtk-4.0" "$HOME/.config/gtk-3.0"
+if [ ! -f "$HOME/.config/gtk-4.0/gtk.css" ] && [ -f /etc/skel/.config/gtk-4.0/gtk.css ]; then
+    cp -f /etc/skel/.config/gtk-4.0/gtk.css "$HOME/.config/gtk-4.0/gtk.css"
+fi
+if [ ! -f "$HOME/.config/gtk-3.0/gtk.css" ] && [ -f /etc/skel/.config/gtk-3.0/gtk.css ]; then
+    cp -f /etc/skel/.config/gtk-3.0/gtk.css "$HOME/.config/gtk-3.0/gtk.css"
+fi
+
+MARKER="$HOME/.config/nova-session-init-done"
+[ -f "$MARKER" ] && exit 0
+touch "$MARKER"
+
+gsettings set org.gnome.shell disable-user-extensions false || true
+gsettings set org.gnome.desktop.wm.preferences button-layout 'close,minimize,maximize:' || true
+gsettings set org.gnome.desktop.interface gtk-theme 'Nova-Light' || true
+gsettings set org.gnome.desktop.interface icon-theme 'Papirus-Light' || true
+
+if command -v gnome-extensions >/dev/null 2>&1; then
+    for ext in \
+        user-theme@gnome-shell-extensions.gcampax.github.com \
+        dash-to-dock@micxgx.gmail.com \
+        blur-my-shell@aunetx \
+        arcmenu@arcmenu.com \
+        ubuntu-appindicators@ubuntu.com \
+        drive-menu@gnome-shell-extensions.gcampax.github.com \
+        GPaste@gnome-shell-extensions.gnome.org \
+        system-monitor@gnome-shell-extensions.gcampax.github.com \
+        nova-launchpad@novalinux.org; do
+        gnome-extensions enable "$ext" 2>/dev/null || true
+    done
+fi

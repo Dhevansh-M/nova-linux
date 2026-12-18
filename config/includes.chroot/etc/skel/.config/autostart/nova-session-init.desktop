@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=NOVA Session Initializer
+Exec=/usr/local/bin/nova-session-init
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

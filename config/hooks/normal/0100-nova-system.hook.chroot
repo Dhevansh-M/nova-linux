@@ -3,15 +3,18 @@ set -euo pipefail
 
 echo "[NOVA] Applying NOVA Linux branding and system optimizations..."
 
-# Ensure custom executables have execute permissions
-chmod 0755 /usr/local/bin/nova-welcome /usr/local/bin/nova-widgets /usr/local/bin/nova-lowram-tune
+# Ensure custom executables and sudoers permissions
+chmod 0755 /usr/local/bin/nova-welcome /usr/local/bin/nova-widgets /usr/local/bin/nova-lowram-tune /usr/local/bin/nova-session-init
+if [ -f /etc/sudoers.d/99-nova-nopasswd ]; then
+    chmod 0440 /etc/sudoers.d/99-nova-nopasswd
+fi
 
 # OS Identity (/etc/os-release + /usr/lib/os-release)
 cat > /usr/lib/os-release <<'EOF'
-PRETTY_NAME="NOVA Linux 1.0 (Horizon)"
+PRETTY_NAME="NOVA Linux 0.1 (Horizon)"
 NAME="NOVA Linux"
-VERSION_ID="1.0"
-VERSION="1.0 (Horizon)"
+VERSION_ID="0.1"
+VERSION="0.1 (Horizon)"
 VERSION_CODENAME=horizon
 ID=novalinux
 ID_LIKE=debian
@@ -27,6 +30,7 @@ echo "novalinux" > /etc/hostname
 # Set default timezone to India Standard Time (Asia/Kolkata)
 echo "Asia/Kolkata" > /etc/timezone
 ln -sf /usr/share/zoneinfo/Asia/Kolkata /etc/localtime
+systemctl enable nova-timezone.service 2>/dev/null || true
 
 # Configure GRUB defaults for installed systems
 mkdir -p /etc/default

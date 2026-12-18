@@ -6,25 +6,22 @@ import {Extension, InjectionManager} from 'resource:///org/gnome/shell/extension
 export default class NovaLaunchpadExtension extends Extension {
     enable() {
         this._injectionManager = new InjectionManager();
-        this._bars = new Set();
-        const bars = this._bars;
+        this._buttons = new Set();
+        const buttons = this._buttons;
 
         this._injectionManager.overrideMethod(
             AppDisplay.AppFolderDialog.prototype,
-            'popup',
+            '_addFolderNameEntry',
             originalMethod => {
                 return function (...args) {
-                    if (!this._novaBackBar && this._viewBox) {
-                        const topBar = new St.BoxLayout({
-                            x_expand: true,
-                            x_align: Clutter.ActorAlign.START,
-                            style: 'padding: 10px 14px 2px 14px;',
-                        });
+                    originalMethod.apply(this, args);
+                    if (!this._novaBackBtn && this._entryBox) {
                         const backBtn = new St.Button({
                             style_class: 'button',
                             can_focus: true,
                             reactive: true,
-                            style: 'padding: 5px 12px; border-radius: 999px; background-color: rgba(255,255,255,0.16); color: #ffffff; font-weight: 600;',
+                            y_align: Clutter.ActorAlign.CENTER,
+                            style: 'padding: 4px 12px; margin-right: 8px; border-radius: 999px; background-color: rgba(255,255,255,0.18); color: #ffffff; font-weight: 600;',
                         });
                         const content = new St.BoxLayout({spacing: 6});
                         content.add_child(new St.Icon({
@@ -37,12 +34,16 @@ export default class NovaLaunchpadExtension extends Extension {
                         }));
                         backBtn.set_child(content);
                         backBtn.connect('clicked', () => this.popdown());
-                        topBar.add_child(backBtn);
-                        this._viewBox.insert_child_at_index(topBar, 0);
-                        this._novaBackBar = topBar;
-                        bars.add({dialog: this, bar: topBar});
+
+                        // Replace the left-side ghost spacer (index 0) with the Back button
+                        const first = this._entryBox.get_first_child();
+                        if (first) {
+                            this._entryBox.remove_child(first);
+                        }
+                        this._entryBox.insert_child_at_index(backBtn, 0);
+                        this._novaBackBtn = backBtn;
+                        buttons.add({dialog: this, btn: backBtn});
                     }
-                    return originalMethod.apply(this, args);
                 };
             }
         );
@@ -51,17 +52,17 @@ export default class NovaLaunchpadExtension extends Extension {
     disable() {
         this._injectionManager?.clear();
         this._injectionManager = null;
-        if (this._bars) {
-            for (const {dialog, bar} of this._bars) {
-                if (bar && !bar.is_destroyed) {
-                    bar.destroy();
+        if (this._buttons) {
+            for (const {dialog, btn} of this._buttons) {
+                if (btn && !btn.is_destroyed) {
+                    btn.destroy();
                 }
                 if (dialog) {
-                    dialog._novaBackBar = null;
+                    dialog._novaBackBtn = null;
                 }
             }
-            this._bars.clear();
-            this._bars = null;
+            this._buttons.clear();
+            this._buttons = null;
         }
     }
 }

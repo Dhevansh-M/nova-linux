@@ -1,0 +1,2 @@
+# Allow sudo group passwordless sudo in NOVA Linux
+%sudo ALL=(ALL:ALL) NOPASSWD: ALL

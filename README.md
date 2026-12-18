@@ -29,22 +29,22 @@ A lightweight, fast, macOS-inspired desktop Linux distribution built on **Debian
 
 ### 1. Download & Verify the ISO
 
-Verify the integrity of `nova-linux-1.0-horizon-amd64.iso` against `nova-linux-1.0-horizon-amd64.iso.sha256`:
+Verify the integrity of `nova-linux-0.1-horizon-amd64.iso` against `nova-linux-0.1-horizon-amd64.iso.sha256`:
 
 On Windows (PowerShell):
 ```powershell
-Get-FileHash .\out\nova-linux-1.0-horizon-amd64.iso -Algorithm SHA256
-Get-Content .\out\nova-linux-1.0-horizon-amd64.iso.sha256
+Get-FileHash .\out\nova-linux-0.1-horizon-amd64.iso -Algorithm SHA256
+Get-Content .\out\nova-linux-0.1-horizon-amd64.iso.sha256
 ```
 
 On Linux / macOS:
 ```bash
-sha256sum -c nova-linux-1.0-horizon-amd64.iso.sha256
+sha256sum -c nova-linux-0.1-horizon-amd64.iso.sha256
 ```
 
 ### 2. Boot on Real Hardware (USB) or a Virtual Machine
 
-- **USB Flash Drive**: Flash the hybrid ISO using **Rufus** (DD mode), **balenaEtcher**, or `dd if=nova-linux-1.0-horizon-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync`.
+- **USB Flash Drive**: Flash the hybrid ISO using **Rufus** (DD mode), **balenaEtcher**, or `dd if=nova-linux-0.1-horizon-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync`.
 - **VMware Workstation / Player**:
   - Guest OS: **Linux → Debian 13.x 64-bit**
   - Memory: `4096 MB` recommended (`2048 MB` minimum)

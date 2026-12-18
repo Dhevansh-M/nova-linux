@@ -21,6 +21,7 @@
   - Default live & installer timezone set to `Asia/Kolkata` (IST).
 - **Installer & Live Session**:
   - Preconfigured live `user` (`user-setup`) and branded **Calamares** installer (`Install NOVA Linux`).
+  - Added passwordless (`nopassword`) support: passwordless `sudo`/`polkit` rules and optional empty password in Calamares (`users.conf`).
 - **Low-RAM Optimizations**:
   - `systemd-zram-generator` (`zstd`), tuned `sysctl` VM settings, disabled background tracker indexing, and automatic Low-RAM Performance Mode for ≤ 2.5 GB RAM (`nova-lowram-tune`).
 - **Open-Source Release Preparation**:
@@ -28,8 +29,8 @@
 
 ## Release Artifact & Checksum
 
-- **ISO Filename:** `nova-linux-1.0-horizon-amd64.iso`
-- **SHA-256:** `43afc3919ed686146e7ef6791f5cf949f01639b25c7bc159d0fa0abd128c90b9` (`out/nova-linux-1.0-horizon-amd64.iso.sha256`)
+- **ISO Filename:** `nova-linux-0.1-horizon-amd64.iso`
+- **SHA-256:** `bb65451ff35f1024b95046c824772b2fb09530694b07113e401462d220dd582b` (`out/nova-linux-0.1-horizon-amd64.iso.sha256`)
 
 ## Known Issues & Review Flags
 

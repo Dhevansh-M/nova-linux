@@ -51,9 +51,9 @@ menu-button-appearance='Icon'
 menu-button-left-click-action='ArcMenu'
 position-in-panel='Left'
 menu-layout='Eleven'
-dash-to-panel-standalone=true
+dash-to-panel-standalone=false
 hide-overview-on-startup=false
-show-activities-button=false
+show-activities-button=true
 
 [org/gnome/shell/extensions/system-monitor]
 show-cpu=true

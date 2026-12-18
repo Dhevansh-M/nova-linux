@@ -5,15 +5,19 @@ window.csd {
 
 headerbar windowcontrols > button,
 headerbar windowcontrols > button.image-button,
+headerbar windowcontrols > button.flat,
+headerbar windowcontrols > button.circular,
 windowcontrols > button,
 windowcontrols > button.image-button,
+windowcontrols > button.flat,
+windowcontrols > button.circular,
 windowcontrols > button.close,
 windowcontrols > button.minimize,
 windowcontrols > button.maximize {
-  min-width: 14px;
-  min-height: 14px;
+  min-width: 16px;
+  min-height: 16px;
   padding: 0;
-  margin: 4px 4px;
+  margin: 6px 4px;
   border-radius: 9999px;
   border: 1px solid rgba(0, 0, 0, 0.16);
   color: transparent;
@@ -24,9 +28,9 @@ windowcontrols > button.maximize {
 
 headerbar windowcontrols > button > image,
 windowcontrols > button > image {
-  -gtk-icon-size: 8px;
-  min-width: 8px;
-  min-height: 8px;
+  -gtk-icon-size: 10px;
+  min-width: 10px;
+  min-height: 10px;
   margin: 0;
   padding: 0;
   opacity: 0;

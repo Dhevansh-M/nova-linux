@@ -9,10 +9,10 @@ windowPlacement: center
 strings:
     productName:         NOVA Linux
     shortProductName:    NOVA
-    version:             1.0 (Horizon)
-    shortVersion:        1.0
-    versionedName:       NOVA Linux 1.0 Horizon
-    shortVersionedName:  NOVA 1.0
+    version:             0.1 (Horizon)
+    shortVersion:        0.1
+    versionedName:       NOVA Linux 0.1 Horizon
+    shortVersionedName:  NOVA 0.1
     bootloaderEntryName: NOVA Linux
     productUrl:          https://novalinux.org/
     supportUrl:          https://novalinux.org/support

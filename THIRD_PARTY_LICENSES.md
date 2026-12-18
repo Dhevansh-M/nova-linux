@@ -1,6 +1,6 @@
 # Third-Party License Inventory (NOVA Linux 0.1)
 
-This inventory was generated directly from the **1178** installed Debian packages inside `nova-linux-1.0-horizon-amd64.iso`.
+This inventory was generated directly from the **1178** installed Debian packages inside `nova-linux-0.1-horizon-amd64.iso`.
 
 ## Summary by License Category
 
