@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=NOVA Linux
+Description=Clean macOS-inspired boot splash for NOVA Linux
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/nova
+ScriptFile=/usr/share/plymouth/themes/nova/nova.script

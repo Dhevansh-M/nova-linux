@@ -1,0 +1,7 @@
+{
+  "uuid": "nova-launchpad@novalinux.org",
+  "name": "NOVA Launchpad Back Button",
+  "description": "Adds a Back button inside Launchpad app folder dialogs.",
+  "version": 1,
+  "shell-version": ["46", "47", "48"]
+}

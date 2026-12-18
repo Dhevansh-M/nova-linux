@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=NOVA Low-RAM Tuner
+Exec=/usr/local/bin/nova-lowram-tune
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

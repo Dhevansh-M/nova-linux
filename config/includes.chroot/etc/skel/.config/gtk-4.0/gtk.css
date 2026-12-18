@@ -1,0 +1,72 @@
+/* NOVA Linux GTK4 / Libadwaita macOS-inspired Circular Window Controls */
+window.csd {
+  border-radius: 14px;
+}
+
+headerbar windowcontrols > button,
+headerbar windowcontrols > button.image-button,
+windowcontrols > button,
+windowcontrols > button.image-button,
+windowcontrols > button.close,
+windowcontrols > button.minimize,
+windowcontrols > button.maximize {
+  min-width: 14px;
+  min-height: 14px;
+  padding: 0;
+  margin: 4px 4px;
+  border-radius: 9999px;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  color: transparent;
+  background-image: none;
+  box-shadow: none;
+  transition: all 140ms ease;
+}
+
+headerbar windowcontrols > button > image,
+windowcontrols > button > image {
+  -gtk-icon-size: 8px;
+  min-width: 8px;
+  min-height: 8px;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+}
+
+headerbar windowcontrols > button:hover > image,
+windowcontrols > button:hover > image {
+  opacity: 0.78;
+  color: rgba(20, 20, 20, 0.85);
+}
+
+headerbar windowcontrols > button.close,
+windowcontrols > button.close {
+  background-color: #ff5f57;
+}
+headerbar windowcontrols > button.close:hover,
+windowcontrols > button.close:hover {
+  background-color: #ff3b30;
+}
+
+headerbar windowcontrols > button.minimize,
+windowcontrols > button.minimize {
+  background-color: #febc2e;
+}
+headerbar windowcontrols > button.minimize:hover,
+windowcontrols > button.minimize:hover {
+  background-color: #f5a600;
+}
+
+headerbar windowcontrols > button.maximize,
+windowcontrols > button.maximize {
+  background-color: #28c840;
+}
+headerbar windowcontrols > button.maximize:hover,
+windowcontrols > button.maximize:hover {
+  background-color: #1db934;
+}
+
+window:backdrop headerbar windowcontrols > button,
+window:backdrop windowcontrols > button {
+  background-color: rgba(140, 152, 168, 0.42);
+  border-color: rgba(0, 0, 0, 0.08);
+}

@@ -1,0 +1,35 @@
+GNU GENERAL PUBLIC LICENSE
+Version 3, 29 June 2007
+
+Copyright (C) 2026 NOVA Linux Contributors
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+---
+SCOPE OF THIS LICENSE
+
+1. Original NOVA Linux build scripts, configuration overlays, themes,
+   the NOVA Welcome and NOVA Desktop Widgets applications, and the
+   nova-launchpad GNOME Shell extension are licensed under the
+   GNU General Public License, version 3 or later (SPDX: GPL-3.0-or-later).
+
+2. Original NOVA Linux artwork, SVG logos, and generated wallpapers
+   (created via scripts/generate-assets.py) are licensed under the
+   Creative Commons Attribution-ShareAlike 4.0 International License
+   (SPDX: CC-BY-SA-4.0), unless otherwise noted.
+
+3. Preinstalled Debian packages and third-party software bundled in
+   NOVA Linux ISO images remain governed by their respective upstream
+   licenses. See THIRD_PARTY_LICENSES.md and licenses/ for the complete
+   per-package license inventory and copyright notices.

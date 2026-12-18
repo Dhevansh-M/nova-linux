@@ -1,0 +1,35 @@
+---
+componentName: nova
+welcomeStyleCalamares: true
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 900px,600px
+windowPlacement: center
+
+strings:
+    productName:         NOVA Linux
+    shortProductName:    NOVA
+    version:             1.0 (Horizon)
+    shortVersion:        1.0
+    versionedName:       NOVA Linux 1.0 Horizon
+    shortVersionedName:  NOVA 1.0
+    bootloaderEntryName: NOVA Linux
+    productUrl:          https://novalinux.org/
+    supportUrl:          https://novalinux.org/support
+
+sidebar: widget
+navigation: widget
+
+images:
+    productLogo:         "nova-logo.png"
+    productIcon:         "nova-logo.png"
+    productWelcome:      "banner.png"
+
+slideshow:               "show.qml"
+slideshowAPI: 2
+
+style:
+   SidebarBackground:        "#141928"
+   SidebarText:              "#e2e8f0"
+   SidebarTextCurrent:       "#ffffff"
+   SidebarBackgroundCurrent: "#5e5ce6"

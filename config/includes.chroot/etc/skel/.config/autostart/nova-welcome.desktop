@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=NOVA Welcome
+Comment=First-boot onboarding for NOVA Linux
+Exec=/usr/local/bin/nova-welcome --autostart
+Icon=nova-logo
+Terminal=false
+X-GNOME-Autostart-enabled=true

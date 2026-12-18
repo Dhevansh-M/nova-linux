@@ -1,0 +1,19 @@
+# NOVA Linux GDM3 Greeter Appearance
+[org/gnome/desktop/interface]
+gtk-theme='Nova-Dark'
+icon-theme='Papirus-Dark'
+font-name='Inter 10'
+
+[org/gnome/desktop/background]
+picture-uri='file:///usr/share/backgrounds/nova/nova-horizon-dark.png'
+picture-options='zoom'
+
+[org/gnome/login-screen]
+logo='/usr/share/pixmaps/nova-logo-small.png'
+banner-message-enable=true
+banner-message-text='NOVA Linux — Debian Stable'
+disable-user-list=false
+
+[org/gnome/desktop/peripherals/touchpad]
+tap-to-click=true
+natural-scroll=true

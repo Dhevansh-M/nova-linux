@@ -1,0 +1,15 @@
+# Build caches, loopback disk images, and generated binary ISOs
+build/
+out/*.iso
+out/*.iso.sha256
+out/*.qcow2
+out/*.log
+out/*.ppm
+out/*.png
+out/*.txt
+out/audit-raw/
+*.deb
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

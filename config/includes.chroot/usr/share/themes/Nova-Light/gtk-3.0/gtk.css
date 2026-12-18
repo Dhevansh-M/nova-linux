@@ -1,0 +1,81 @@
+@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained.css");
+
+/* NOVA Linux Light - macOS-inspired GTK3 polish */
+window, dialog, .csd {
+  border-radius: 12px;
+}
+
+headerbar {
+  background: rgba(246, 248, 252, 0.92);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+  min-height: 40px;
+}
+
+headerbar:backdrop {
+  background: rgba(242, 244, 248, 0.88);
+}
+
+/* macOS-inspired Circular Traffic Light Window Controls */
+headerbar button.titlebutton.close,
+headerbar button.titlebutton.minimize,
+headerbar button.titlebutton.maximize,
+headerbar button.titlebutton.close.image-button,
+headerbar button.titlebutton.minimize.image-button,
+headerbar button.titlebutton.maximize.image-button {
+  min-width: 14px;
+  min-height: 14px;
+  padding: 0;
+  margin: 4px 4px;
+  border-radius: 9999px;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  color: transparent;
+  background-image: none;
+  box-shadow: none;
+  transition: all 140ms ease;
+}
+
+headerbar button.titlebutton > image {
+  -gtk-icon-size: 8px;
+  min-width: 8px;
+  min-height: 8px;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+}
+
+headerbar button.titlebutton:hover > image {
+  opacity: 0.78;
+}
+
+headerbar button.titlebutton.close {
+  background-color: #ff5f57;
+}
+headerbar button.titlebutton.close:hover {
+  background-color: #ff3b30;
+  color: rgba(60, 0, 0, 0.75);
+}
+
+headerbar button.titlebutton.minimize {
+  background-color: #febc2e;
+}
+headerbar button.titlebutton.minimize:hover {
+  background-color: #f5a600;
+  color: rgba(60, 40, 0, 0.75);
+}
+
+headerbar button.titlebutton.maximize {
+  background-color: #28c840;
+}
+headerbar button.titlebutton.maximize:hover {
+  background-color: #1db934;
+  color: rgba(0, 50, 10, 0.75);
+}
+
+headerbar:backdrop button.titlebutton.close,
+headerbar:backdrop button.titlebutton.minimize,
+headerbar:backdrop button.titlebutton.maximize {
+  background-color: rgba(148, 163, 184, 0.45);
+  border-color: rgba(0, 0, 0, 0.08);
+}

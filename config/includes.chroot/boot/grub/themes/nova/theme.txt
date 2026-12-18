@@ -1,0 +1,70 @@
+# NOVA Linux GRUB2 Theme
+title-text: ""
+desktop-image: "background.png"
+desktop-color: "#0b0f19"
+title-font: "Unifont Regular 16"
+message-font: "Unifont Regular 16"
+terminal-font: "Unifont Regular 16"
+
++ image {
+  left = 50%-48
+  top = 10%
+  width = 96
+  height = 96
+  file = "nova-logo.png"
+}
+
++ label {
+  left = 50%-180
+  top = 30%
+  width = 360
+  height = 24
+  align = "center"
+  text = "NOVA Linux 1.0 (Horizon)"
+  font = "Unifont Regular 16"
+  color = "#f0f4ff"
+}
+
++ boot_menu {
+  left = 22%
+  top = 38%
+  width = 56%
+  height = 40%
+  item_font = "Unifont Regular 16"
+  selected_item_font = "Unifont Regular 16"
+  item_color = "#cbd5e1"
+  selected_item_color = "#ffffff"
+  item_height = 28
+  item_padding = 8
+  item_spacing = 8
+  icon_width = 0
+  icon_height = 0
+  item_icon_space = 0
+  menu_pixmap_style = "menu_*.png"
+  selected_item_pixmap_style = "select_*.png"
+}
+
++ progress_bar {
+  id = "__timeout__"
+  left = 25%
+  top = 84%
+  width = 50%
+  height = 18
+  font = "Unifont Regular 16"
+  text_color = "#ffffff"
+  fg_color = "#5e5ce6"
+  bg_color = "#1e293b"
+  border_color = "#64748b"
+  text = "@TIMEOUT_NOTIFICATION_LONG@"
+}
+
++ label {
+  left = 0
+  top = 90%
+  width = 100%
+  height = 20
+  align = "center"
+  font = "Unifont Regular 16"
+  text = "@KEYMAP_SHORT@"
+  color = "#94a3b8"
+}

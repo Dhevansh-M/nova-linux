@@ -1,0 +1,73 @@
+@import url("resource:///org/gnome/shell/theme/gnome-shell.css");
+
+/* NOVA Linux Light - GNOME Shell 48 macOS-inspired Menu Bar & Dock */
+#panel {
+  background-color: rgba(245, 247, 252, 0.72);
+  color: #111827;
+  height: 30px;
+  font-size: 13px;
+  font-weight: 500;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 1px 10px rgba(15, 23, 42, 0.06);
+}
+
+#panel .panel-button {
+  color: #111827;
+  border-radius: 8px;
+  margin: 3px 2px;
+  padding: 0 8px;
+  transition-duration: 140ms;
+}
+
+#panel .panel-button:hover,
+#panel .panel-button:active,
+#panel .panel-button:checked {
+  background-color: rgba(15, 23, 42, 0.09);
+  color: #0f172a;
+}
+
+#panel.unlock-screen,
+#panel.login-screen,
+#panel:overview {
+  background-color: rgba(15, 23, 42, 0.35);
+  color: #f8fafc;
+  border-bottom: none;
+}
+
+#panel.unlock-screen .panel-button,
+#panel.login-screen .panel-button,
+#panel:overview .panel-button {
+  color: #f8fafc;
+}
+
+/* Floating macOS-style Dock (Dash to Dock) */
+#dashtodockContainer .dash-background {
+  background-color: rgba(248, 250, 255, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.58);
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.22);
+}
+
+#dashtodockContainer .app-well-app .overview-icon,
+#dashtodockContainer .show-apps .overview-icon {
+  border-radius: 14px;
+  transition-duration: 150ms;
+}
+
+#dashtodockContainer .app-well-app:hover .overview-icon,
+#dashtodockContainer .show-apps:hover .overview-icon {
+  background-color: rgba(15, 23, 42, 0.08);
+}
+
+/* Popovers, Quick Settings & Notification Center */
+.popup-menu-content,
+.quick-settings {
+  border-radius: 18px;
+  border: 1px solid rgba(15, 23, 42, 0.10);
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18);
+}
+
+.notification-banner {
+  border-radius: 16px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}

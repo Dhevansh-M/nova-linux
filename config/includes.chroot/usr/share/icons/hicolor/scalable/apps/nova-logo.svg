@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E2440"/>
+      <stop offset="50%" stop-color="#2A2356"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="starGrad" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#64D2FF"/>
+      <stop offset="50%" stop-color="#5E5CE6"/>
+      <stop offset="100%" stop-color="#BF5AF2"/>
+    </linearGradient>
+    <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#70D7FF" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#AF52DE" stop-opacity="0.4"/>
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="224" height="224" rx="54" fill="url(#bgGrad)"/>
+  <rect x="18" y="18" width="220" height="220" rx="52" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
+  <circle cx="128" cy="128" r="68" fill="none" stroke="url(#ringGrad)" stroke-width="5"/>
+  <path d="M128 46 C135 98, 158 121, 210 128 C158 135, 135 158, 128 210 C121 158, 98 135, 46 128 C98 121, 121 98, 128 46 Z" fill="url(#starGrad)"/>
+  <circle cx="128" cy="128" r="14" fill="#FFFFFF" fill-opacity="0.92"/>
+</svg>

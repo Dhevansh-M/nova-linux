@@ -1,0 +1,37 @@
+# NOVA Linux 0.1 (Horizon) — Release Notes
+
+**Release Date:** 2026-12-18  
+**Base Distribution:** Debian 13 Stable (`trixie`), `amd64` (`x86_64`)  
+**Kernel:** Linux `6.12.122+deb13-amd64`  
+
+> **Disclaimer:** NOVA Linux is an independent Debian-based distribution and is not affiliated with or endorsed by Debian.
+
+---
+
+## Highlights in 0.1
+
+- **Debian 13 Stable Foundation**: Built on Debian 13 (`trixie`) `amd64` with `systemd`, APT/dpkg, `NetworkManager`, `PipeWire`, `GRUB 2` (BIOS + UEFI), and `ext4`/`Btrfs`/`FAT32` support.
+- **Trimmed macOS-Inspired GNOME Desktop**:
+  - Wayland default with X11 fallback (`gdm3` + `gnome-session-xsession`).
+  - Translucent top menu bar (`ArcMenu`, clock/calendar/notifications, `system-monitor`, `GPaste`, `drive-menu`) and floating bottom dock (`Dash to Dock`).
+  - `Nova-Light` & `Nova-Dark` GTK3/GTK4/Shell themes with rounded corners, subtle blur (`Blur my Shell`), and circular left-aligned traffic-light window controls.
+  - `nova-launchpad@novalinux.org` extension adding a `< Back` button inside Launchpad App Folders.
+- **Original Branding & First-Boot Experience**:
+  - Custom GRUB theme, Plymouth boot splash, GDM3 login screen, original wallpapers & SVG logos, **NOVA Welcome** (GTK4/Libadwaita), and **NOVA Desktop Widgets**.
+  - Default live & installer timezone set to `Asia/Kolkata` (IST).
+- **Installer & Live Session**:
+  - Preconfigured live `user` (`user-setup`) and branded **Calamares** installer (`Install NOVA Linux`).
+- **Low-RAM Optimizations**:
+  - `systemd-zram-generator` (`zstd`), tuned `sysctl` VM settings, disabled background tracker indexing, and automatic Low-RAM Performance Mode for ≤ 2.5 GB RAM (`nova-lowram-tune`).
+- **Open-Source Release Preparation**:
+  - Added `LICENSE` (`GPL-3.0-or-later` / `CC-BY-SA-4.0`), `CONTRIBUTING.md`, `TRADEMARKS_AND_DISCLAIMER.md`, `THIRD_PARTY_LICENSES.md`, `COMPLIANCE_AUDIT.md`, and `scripts/fetch-gpl-sources.sh`.
+
+## Release Artifact & Checksum
+
+- **ISO Filename:** `nova-linux-1.0-horizon-amd64.iso`
+- **SHA-256:** `43afc3919ed686146e7ef6791f5cf949f01639b25c7bc159d0fa0abd128c90b9` (`out/nova-linux-1.0-horizon-amd64.iso.sha256`)
+
+## Known Issues & Review Flags
+
+- **Compliance Review Pending**: See [COMPLIANCE_AUDIT.md](COMPLIANCE_AUDIT.md) — public binary ISO distribution requires hosting corresponding GPL/LGPL source packages (`./scripts/fetch-gpl-sources.sh`) and reviewing `non-free-firmware` / multimedia codec obligations.
+- **2 GB RAM Systems**: Recommended to keep Low-RAM Performance Mode enabled (configured automatically on first boot by `nova-lowram-tune`).

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=NOVA Welcome
+Comment=Setup and customize NOVA Linux
+Exec=/usr/local/bin/nova-welcome
+Icon=nova-logo
+Terminal=false
+Categories=System;Settings;
+StartupNotify=true

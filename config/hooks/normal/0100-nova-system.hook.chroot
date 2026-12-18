@@ -1,0 +1,113 @@
+#!/bin/bash
+set -euo pipefail
+
+echo "[NOVA] Applying NOVA Linux branding and system optimizations..."
+
+# Ensure custom executables have execute permissions
+chmod 0755 /usr/local/bin/nova-welcome /usr/local/bin/nova-widgets /usr/local/bin/nova-lowram-tune
+
+# OS Identity (/etc/os-release + /usr/lib/os-release)
+cat > /usr/lib/os-release <<'EOF'
+PRETTY_NAME="NOVA Linux 1.0 (Horizon)"
+NAME="NOVA Linux"
+VERSION_ID="1.0"
+VERSION="1.0 (Horizon)"
+VERSION_CODENAME=horizon
+ID=novalinux
+ID_LIKE=debian
+HOME_URL="https://novalinux.org/"
+SUPPORT_URL="https://novalinux.org/support"
+BUG_REPORT_URL="https://novalinux.org/bugs"
+LOGO=nova-logo
+EOF
+ln -sf /usr/lib/os-release /etc/os-release
+
+echo "novalinux" > /etc/hostname
+
+# Set default timezone to India Standard Time (Asia/Kolkata)
+echo "Asia/Kolkata" > /etc/timezone
+ln -sf /usr/share/zoneinfo/Asia/Kolkata /etc/localtime
+
+# Configure GRUB defaults for installed systems
+mkdir -p /etc/default
+cat > /etc/default/grub <<'EOF'
+GRUB_DEFAULT=0
+GRUB_TIMEOUT=5
+GRUB_DISTRIBUTOR="NOVA Linux"
+GRUB_CMDLINE_LINUX_DEFAULT="quiet splash"
+GRUB_CMDLINE_LINUX=""
+GRUB_THEME="/boot/grub/themes/nova/theme.txt"
+EOF
+
+# Configure Plymouth boot splash
+if command -v plymouth-set-default-theme >/dev/null 2>&1; then
+    plymouth-set-default-theme -R nova || plymouth-set-default-theme nova || true
+fi
+
+# Verify favorite-apps .desktop IDs exist in /usr/share/applications
+FAVS=()
+for candidate in \
+    org.gnome.Nautilus.desktop \
+    firefox-esr.desktop \
+    org.gnome.Console.desktop \
+    org.gnome.TextEditor.desktop \
+    libreoffice-writer.desktop \
+    io.bassi.Amberol.desktop \
+    org.gnome.Settings.desktop \
+    gnome-control-center.desktop \
+    synaptic.desktop \
+    calamares-install-debian.desktop; do
+    if [ -f "/usr/share/applications/${candidate}" ]; then
+        if [ "$candidate" = "gnome-control-center.desktop" ] && [ -f "/usr/share/applications/org.gnome.Settings.desktop" ]; then
+            continue
+        fi
+        FAVS+=("'${candidate}'")
+    fi
+done
+
+if [ "${#FAVS[@]}" -gt 0 ]; then
+    JOINED=$(IFS=", "; echo "${FAVS[*]}")
+    sed -i "s|^favorite-apps=.*|favorite-apps=[${JOINED}]|" /etc/dconf/db/local.d/00-nova-desktop
+fi
+
+# Compile dconf databases (user + gdm)
+dconf update
+
+# Disable heavy background file indexers and slow boot wait services
+systemctl mask systemd-networkd-wait-online.service 2>/dev/null || true
+systemctl disable ModemManager.service 2>/dev/null || true
+systemctl enable NetworkManager.service 2>/dev/null || true
+systemctl enable gdm3.service 2>/dev/null || true
+
+# Prevent tracker/localsearch background indexing from consuming 2 GB RAM systems
+for unit in localsearch-3.service tracker-miner-fs-3.service; do
+    mkdir -p /etc/systemd/user
+    ln -sf /dev/null "/etc/systemd/user/${unit}"
+done
+
+# Configure Calamares branding and desktop launcher if installed
+if [ -f /etc/calamares/settings.conf ]; then
+    sed -i 's/^branding:.*/branding: nova/' /etc/calamares/settings.conf || true
+fi
+for cal_desktop in /usr/share/applications/calamares-install-debian.desktop /usr/share/applications/install-debian.desktop /usr/share/applications/calamares.desktop; do
+    if [ -f "$cal_desktop" ]; then
+        sed -i 's/^Name=.*/Name=Install NOVA Linux/' "$cal_desktop" || true
+        sed -i 's/^Icon=.*/Icon=nova-logo/' "$cal_desktop" || true
+    fi
+done
+
+# Ensure GDM3 picks up NOVA greeter defaults cleanly
+if [ -f /etc/gdm3/greeter.dconf-defaults ]; then
+    mkdir -p /usr/share/gdm/dconf
+    cp -f /etc/gdm3/greeter.dconf-defaults /usr/share/gdm/dconf/99-nova-greeter
+fi
+dconf update
+
+# Configure English UTF-8 locale default
+if ! grep -q '^en_US.UTF-8 UTF-8' /etc/locale.gen; then
+    echo 'en_US.UTF-8 UTF-8' >> /etc/locale.gen
+fi
+locale-gen en_US.UTF-8 || true
+update-locale LANG=en_US.UTF-8 || true
+
+echo "[NOVA] Chroot configuration complete."

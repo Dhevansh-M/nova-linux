@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE wallpapers SYSTEM "gnome-wp-list.dtd">
+<wallpapers>
+  <wallpaper deleted="false">
+    <name>NOVA Horizon</name>
+    <filename>/usr/share/backgrounds/nova/nova-horizon-light.png</filename>
+    <filename-dark>/usr/share/backgrounds/nova/nova-horizon-dark.png</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#1E2440</pcolor>
+    <scolor>#0F172A</scolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>NOVA Aurora</name>
+    <filename>/usr/share/backgrounds/nova/nova-aurora.png</filename>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#0B1924</pcolor>
+    <scolor>#070E18</scolor>
+  </wallpaper>
+</wallpapers>

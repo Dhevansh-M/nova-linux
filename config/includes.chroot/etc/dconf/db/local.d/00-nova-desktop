@@ -1,0 +1,58 @@
+[org/gnome/desktop/interface]
+color-scheme='prefer-light'
+gtk-theme='Nova-Light'
+icon-theme='Papirus-Light'
+cursor-theme='Adwaita'
+font-name='Inter 10'
+document-font-name='Inter 10'
+monospace-font-name='JetBrains Mono 10'
+font-antialiasing='rgba'
+font-hinting='slight'
+enable-animations=true
+clock-show-weekday=true
+clock-show-seconds=false
+show-battery-percentage=true
+
+[org/gnome/desktop/wm/preferences]
+button-layout='close,minimize,maximize:'
+num-workspaces=4
+titlebar-font='Inter Semi-Bold 10'
+action-double-click-titlebar='toggle-maximize'
+
+[org/gnome/mutter]
+dynamic-workspaces=true
+edge-tiling=true
+center-new-windows=true
+
+[org/gnome/desktop/background]
+picture-uri='file:///usr/share/backgrounds/nova/nova-horizon-light.png'
+picture-uri-dark='file:///usr/share/backgrounds/nova/nova-horizon-dark.png'
+picture-options='zoom'
+
+[org/gnome/desktop/screensaver]
+picture-uri='file:///usr/share/backgrounds/nova/nova-horizon-dark.png'
+picture-options='zoom'
+
+[org/gnome/desktop/peripherals/touchpad]
+tap-to-click=true
+natural-scroll=true
+two-finger-scrolling-enabled=true
+
+[org/gnome/shell]
+disable-user-extensions=false
+enabled-extensions=['user-theme@gnome-shell-extensions.gcampax.github.com', 'dash-to-dock@micxgx.gmail.com', 'blur-my-shell@aunetx', 'arcmenu@arcmenu.com', 'ubuntu-appindicators@ubuntu.com', 'drive-menu@gnome-shell-extensions.gcampax.github.com', 'GPaste@gnome-shell-extensions.gnome.org', 'system-monitor@gnome-shell-extensions.gcampax.github.com', 'nova-launchpad@novalinux.org']
+favorite-apps=['org.gnome.Nautilus.desktop', 'firefox-esr.desktop', 'org.gnome.Console.desktop', 'org.gnome.TextEditor.desktop', 'libreoffice-writer.desktop', 'io.bassi.Amberol.desktop', 'org.gnome.Settings.desktop', 'synaptic.desktop', 'calamares-install-debian.desktop']
+
+[org/gnome/nautilus/preferences]
+default-folder-viewer='icon-view'
+show-create-link=true
+
+[org/gnome/nautilus/icon-view]
+default-zoom-level='small-plus'
+
+[org/gnome/settings-daemon/plugins/power]
+power-button-action='interactive'
+sleep-inactive-ac-type='nothing'
+
+[org/gnome/desktop/search-providers]
+disable-external=true

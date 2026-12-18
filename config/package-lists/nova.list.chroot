@@ -1,0 +1,128 @@
+# NOVA Linux 1.0 (Horizon) - Debian 13 Stable (Trixie) Package List
+
+# Core System, Boot & Hardware
+linux-image-amd64
+live-boot
+live-config
+live-config-systemd
+live-tools
+user-setup
+keyboard-configuration
+systemd-sysv
+sudo
+locales
+grub-pc-bin
+grub-efi-amd64-bin
+plymouth
+plymouth-label
+plymouth-x11
+zstd
+systemd-zram-generator
+firmware-linux-free
+
+# Filesystems (ext4, Btrfs, FAT32 + USB compatibility)
+e2fsprogs
+btrfs-progs
+dosfstools
+exfatprogs
+ntfs-3g
+udisks2
+upower
+power-profiles-daemon
+
+# Networking, Bluetooth & Audio (NetworkManager + PipeWire)
+network-manager
+wpasupplicant
+bluez
+blueman
+pipewire-audio
+pipewire-pulse
+wireplumber
+libspa-0.2-bluetooth
+
+# Display Server, Intel/AMD Graphics & X11 Fallback
+xwayland
+xserver-xorg-core
+xserver-xorg-input-libinput
+xserver-xorg-video-amdgpu
+xserver-xorg-video-intel
+xserver-xorg-video-vesa
+libgl1-mesa-dri
+mesa-vulkan-drivers
+
+# Trimmed GNOME Desktop (Wayland preferred + X11 fallback)
+gnome-shell
+gnome-session
+gnome-session-xsession
+mutter
+gdm3
+gnome-control-center
+xdg-desktop-portal-gnome
+xdg-user-dirs-gtk
+gnome-keyring
+libpam-gnome-keyring
+dbus-user-session
+gvfs-backends
+gvfs-fuse
+polkitd
+pkexec
+dconf-cli
+zenity
+gnome-tweaks
+
+# macOS-Inspired GNOME Shell Extensions
+gnome-shell-extension-dashtodock
+gnome-shell-extension-blur-my-shell
+gnome-shell-extension-arc-menu
+gnome-shell-extension-user-theme
+gnome-shell-extension-appindicator
+gnome-shell-extension-drive-menu
+gnome-shell-extension-gpaste
+gnome-shell-extension-system-monitor
+
+# Themes, Icons & Typography
+papirus-icon-theme
+fonts-inter
+fonts-jetbrains-mono
+fonts-noto-color-emoji
+
+# Internet Applications
+firefox-esr
+uget
+aria2
+
+# Productivity Applications
+libreoffice-writer
+libreoffice-calc
+libreoffice-impress
+libreoffice-gtk3
+libreoffice-style-breeze
+papers
+gnome-text-editor
+gnome-calculator
+gnome-calendar
+
+# System Applications
+nautilus
+gnome-console
+gnome-system-monitor
+gnome-disk-utility
+file-roller
+synaptic
+fastfetch
+
+# Multimedia Applications
+vlc
+vlc-plugin-pipewire
+loupe
+amberol
+
+# Clipboard & Utilities
+gpaste-2
+
+# NOVA Welcome, Desktop Widgets & Live Installer
+python3-gi
+gir1.2-gtk-4.0
+gir1.2-adw-1
+calamares
+calamares-settings-debian

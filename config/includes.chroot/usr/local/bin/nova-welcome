@@ -1,0 +1,409 @@
+#!/usr/bin/env python3
+"""NOVA Welcome - First-boot onboarding & preferences app for NOVA Linux (GTK4 / Libadwaita)."""
+
+import os
+import shutil
+import subprocess
+import threading
+from pathlib import Path
+
+import gi
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
+
+SKIP_FLAG = Path.home() / ".config" / "nova-welcome-skip"
+WIDGETS_AUTOSTART = Path.home() / ".config" / "autostart" / "nova-widgets.desktop"
+
+
+def run_cmd(cmd: list[str]) -> str:
+    try:
+        out = subprocess.check_output(cmd, stderr=subprocess.DEVNULL, text=True, timeout=5)
+        return out.strip()
+    except Exception:
+        return ""
+
+
+def set_gsetting(schema: str, key: str, value: str, relocatable_path: str | None = None):
+    target = f"{schema}:{relocatable_path}" if relocatable_path else schema
+    subprocess.Popen(["gsettings", "set", target, key, value])
+
+
+def get_system_summary() -> dict[str, str]:
+    cpu = "Unknown CPU"
+    try:
+        with open("/proc/cpuinfo", encoding="utf-8") as f:
+            for line in f:
+                if line.startswith("model name"):
+                    cpu = line.split(":", 1)[1].strip()
+                    break
+    except OSError:
+        pass
+
+    ram_gb = "Unknown"
+    try:
+        with open("/proc/meminfo", encoding="utf-8") as f:
+            for line in f:
+                if line.startswith("MemTotal:"):
+                    kb = int(line.split()[1])
+                    ram_gb = f"{kb / (1024 * 1024):.1f} GB"
+                    break
+    except OSError:
+        pass
+
+    session_type = os.environ.get("XDG_SESSION_TYPE", "wayland").capitalize()
+    is_live = Path("/run/live/medium").exists()
+    return {
+        "cpu": cpu,
+        "ram": ram_gb,
+        "session": session_type,
+        "mode": "Live Session" if is_live else "Installed System",
+    }
+
+
+class NovaWelcomeWindow(Adw.ApplicationWindow):
+    def __init__(self, app: Adw.Application):
+        super().__init__(application=app, title="Welcome to NOVA Linux")
+        self.set_default_size(760, 540)
+        self.set_resizable(False)
+
+        self.info = get_system_summary()
+        self.pages = ["welcome", "appearance", "network", "updates", "ready"]
+        self.current_idx = 0
+
+        root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.set_content(root)
+
+        header = Adw.HeaderBar()
+        header.set_show_end_title_buttons(True)
+        title_lbl = Gtk.Label(label="NOVA Linux Setup")
+        title_lbl.add_css_class("heading")
+        header.set_title_widget(title_lbl)
+        root.append(header)
+
+        self.stack = Adw.ViewStack()
+        self.stack.set_vexpand(True)
+        root.append(self.stack)
+
+        self._build_welcome_page()
+        self._build_appearance_page()
+        self._build_network_page()
+        self._build_updates_page()
+        self._build_ready_page()
+
+        # Footer navigation bar
+        footer = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        footer.set_margin_top(12)
+        footer.set_margin_bottom(16)
+        footer.set_margin_start(24)
+        footer.set_margin_end(24)
+
+        self.startup_check = Gtk.CheckButton(label="Show on startup")
+        self.startup_check.set_active(not SKIP_FLAG.exists())
+        self.startup_check.connect("toggled", self._on_startup_toggled)
+        footer.append(self.startup_check)
+
+        spacer = Gtk.Box()
+        spacer.set_hexpand(True)
+        footer.append(spacer)
+
+        self.step_label = Gtk.Label(label="Step 1 of 5")
+        self.step_label.add_css_class("dim-label")
+        footer.append(self.step_label)
+
+        self.back_btn = Gtk.Button(label="Back")
+        self.back_btn.connect("clicked", lambda *_: self._go(-1))
+        footer.append(self.back_btn)
+
+        self.next_btn = Gtk.Button(label="Next")
+        self.next_btn.add_css_class("suggested-action")
+        self.next_btn.connect("clicked", lambda *_: self._go(1))
+        footer.append(self.next_btn)
+
+        root.append(Gtk.Separator())
+        root.append(footer)
+        self._sync_nav()
+
+    def _make_page_box(self) -> Gtk.Box:
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
+        box.set_margin_top(24)
+        box.set_margin_bottom(16)
+        box.set_margin_start(32)
+        box.set_margin_end(32)
+        return box
+
+    def _build_welcome_page(self):
+        box = self._make_page_box()
+        box.set_valign(Gtk.Align.CENTER)
+
+        logo_path = Path("/usr/share/pixmaps/nova-logo.png")
+        if logo_path.exists():
+            img = Gtk.Image.new_from_file(str(logo_path))
+            img.set_pixel_size(96)
+            box.append(img)
+
+        heading = Gtk.Label(label="Welcome to NOVA Linux 1.0")
+        heading.add_css_class("title-1")
+        box.append(heading)
+
+        sub = Gtk.Label(
+            label="A lightweight, macOS-inspired desktop built on Debian 13 Stable.\n"
+            "Let's tailor your appearance, network, and performance preferences."
+        )
+        sub.set_justify(Gtk.Justification.CENTER)
+        sub.add_css_class("dim-label")
+        box.append(sub)
+
+        group = Adw.PreferencesGroup(title="System Overview")
+        for title, val in [
+            ("Processor", self.info["cpu"]),
+            ("Memory", self.info["ram"]),
+            ("Display Server", self.info["session"]),
+            ("Environment", self.info["mode"]),
+        ]:
+            row = Adw.ActionRow(title=title)
+            lbl = Gtk.Label(label=val)
+            lbl.add_css_class("dim-label")
+            lbl.set_ellipsize(3)
+            lbl.set_max_width_chars(38)
+            row.add_suffix(lbl)
+            group.add(row)
+        box.append(group)
+
+        if Path("/run/live/medium").exists() and shutil.which("calamares-install-debian"):
+            install_btn = Gtk.Button(label="Install NOVA Linux to Disk")
+            install_btn.add_css_class("pill")
+            install_btn.set_halign(Gtk.Align.CENTER)
+            install_btn.connect("clicked", lambda *_: subprocess.Popen(["calamares-install-debian"]))
+            box.append(install_btn)
+
+        self.stack.add_named(box, "welcome")
+
+    def _build_appearance_page(self):
+        box = self._make_page_box()
+        title = Gtk.Label(label="Appearance & Performance", xalign=0)
+        title.add_css_class("title-2")
+        box.append(title)
+
+        theme_group = Adw.PreferencesGroup(title="Desktop Theme")
+        theme_row = Adw.ActionRow(
+            title="Color Style",
+            subtitle="Switch seamlessly between Light and Dark macOS-inspired themes",
+        )
+        btn_box = Gtk.Box(spacing=8)
+        btn_box.set_valign(Gtk.Align.CENTER)
+        light_btn = Gtk.Button(label="Light")
+        dark_btn = Gtk.Button(label="Dark")
+        light_btn.connect("clicked", lambda *_: self._apply_theme("light"))
+        dark_btn.connect("clicked", lambda *_: self._apply_theme("dark"))
+        btn_box.append(light_btn)
+        btn_box.append(dark_btn)
+        theme_row.add_suffix(btn_box)
+        theme_group.add(theme_row)
+
+        dock_row = Adw.SwitchRow(
+            title="Auto-hide Bottom Dock",
+            subtitle="Hide the dock automatically when windows overlap",
+        )
+        dock_row.connect("notify::active", self._on_dock_autohide)
+        theme_group.add(dock_row)
+        box.append(theme_group)
+
+        perf_group = Adw.PreferencesGroup(title="Hardware Optimization")
+        perf_row = Adw.SwitchRow(
+            title="Low-RAM Performance Mode",
+            subtitle="Disables shell blur & animations (recommended for 2 GB RAM PCs)",
+        )
+        perf_row.connect("notify::active", self._on_perf_mode)
+        perf_group.add(perf_row)
+        box.append(perf_group)
+
+        self.stack.add_named(box, "appearance")
+
+    def _build_network_page(self):
+        box = self._make_page_box()
+        title = Gtk.Label(label="Wi-Fi & Connectivity", xalign=0)
+        title.add_css_class("title-2")
+        box.append(title)
+
+        ctrl_box = Gtk.Box(spacing=10)
+        scan_btn = Gtk.Button(label="Scan Wi-Fi Networks")
+        scan_btn.connect("clicked", lambda *_: self._refresh_wifi())
+        settings_btn = Gtk.Button(label="Open Network Settings")
+        settings_btn.connect("clicked", lambda *_: subprocess.Popen(["gnome-control-center", "wifi"]))
+        bt_btn = Gtk.Button(label="Bluetooth Settings")
+        bt_btn.connect("clicked", lambda *_: subprocess.Popen(["gnome-control-center", "bluetooth"]))
+        ctrl_box.append(scan_btn)
+        ctrl_box.append(settings_btn)
+        ctrl_box.append(bt_btn)
+        box.append(ctrl_box)
+
+        self.wifi_group = Adw.PreferencesGroup(title="Detected Networks")
+        self.wifi_status_row = Adw.ActionRow(title="Click 'Scan Wi-Fi Networks' or open Network Settings")
+        self.wifi_group.add(self.wifi_status_row)
+        box.append(self.wifi_group)
+
+        self.stack.add_named(box, "network")
+
+    def _build_updates_page(self):
+        box = self._make_page_box()
+        title = Gtk.Label(label="Updates & Software", xalign=0)
+        title.add_css_class("title-2")
+        box.append(title)
+
+        group = Adw.PreferencesGroup(title="Package Management (APT)")
+        upd_row = Adw.ActionRow(
+            title="Check for System Updates",
+            subtitle="Keep Debian Stable security patches and packages up to date",
+        )
+        upd_btn = Gtk.Button(label="Update Now")
+        upd_btn.set_valign(Gtk.Align.CENTER)
+        upd_btn.connect(
+            "clicked",
+            lambda *_: subprocess.Popen(
+                ["kgx", "--", "bash", "-c", "sudo apt update && sudo apt upgrade; read -p 'Press Enter to close...'"]
+            ),
+        )
+        upd_row.add_suffix(upd_btn)
+        group.add(upd_row)
+
+        syn_row = Adw.ActionRow(
+            title="Software & Package Manager",
+            subtitle="Browse and install Debian applications via Synaptic",
+        )
+        syn_btn = Gtk.Button(label="Open Synaptic")
+        syn_btn.set_valign(Gtk.Align.CENTER)
+        syn_btn.connect("clicked", lambda *_: subprocess.Popen(["pkexec", "synaptic"]))
+        syn_row.add_suffix(syn_btn)
+        group.add(syn_row)
+        box.append(group)
+
+        self.stack.add_named(box, "updates")
+
+    def _build_ready_page(self):
+        box = self._make_page_box()
+        title = Gtk.Label(label="Desktop Widgets & Shortcuts", xalign=0)
+        title.add_css_class("title-2")
+        box.append(title)
+
+        wgroup = Adw.PreferencesGroup(title="Optional Desktop Enhancements")
+        wrow = Adw.SwitchRow(
+            title="Enable NOVA Desktop Widgets",
+            subtitle="Clock, calendar, and live CPU/RAM/ZRAM widget card",
+        )
+        wrow.set_active(WIDGETS_AUTOSTART.exists())
+        wrow.connect("notify::active", self._on_widgets_toggled)
+        wgroup.add(wrow)
+        box.append(wgroup)
+
+        sgroup = Adw.PreferencesGroup(title="Essential Shortcuts")
+        for key, desc in [
+            ("Super", "Open Activities / Workspace Overview"),
+            ("Super + Left / Right", "Snap window left or right"),
+            ("Print", "Interactive Screenshot & Screen Recorder"),
+            ("Ctrl + Alt + T", "Open Terminal"),
+        ]:
+            row = Adw.ActionRow(title=desc)
+            kbd = Gtk.Label(label=key)
+            kbd.add_css_class("dim-label")
+            row.add_suffix(kbd)
+            sgroup.add(row)
+        box.append(sgroup)
+
+        self.stack.add_named(box, "ready")
+
+    def _apply_theme(self, mode: str):
+        if mode == "dark":
+            set_gsetting("org.gnome.desktop.interface", "color-scheme", "'prefer-dark'")
+            set_gsetting("org.gnome.desktop.interface", "gtk-theme", "'Nova-Dark'")
+            set_gsetting("org.gnome.desktop.interface", "icon-theme", "'Papirus-Dark'")
+            set_gsetting("org.gnome.shell.extensions.user-theme", "name", "'Nova-Dark'")
+        else:
+            set_gsetting("org.gnome.desktop.interface", "color-scheme", "'prefer-light'")
+            set_gsetting("org.gnome.desktop.interface", "gtk-theme", "'Nova-Light'")
+            set_gsetting("org.gnome.desktop.interface", "icon-theme", "'Papirus-Light'")
+            set_gsetting("org.gnome.shell.extensions.user-theme", "name", "'Nova-Light'")
+
+    def _on_dock_autohide(self, row: Adw.SwitchRow, _param):
+        val = "false" if row.get_active() else "true"
+        set_gsetting("org.gnome.shell.extensions.dash-to-dock", "dock-fixed", val)
+
+    def _on_perf_mode(self, row: Adw.SwitchRow, _param):
+        low = row.get_active()
+        set_gsetting("org.gnome.desktop.interface", "enable-animations", "false" if low else "true")
+        blur_val = "false" if low else "true"
+        for sub in ["panel", "dash-to-dock", "overview", "appfolder"]:
+            subprocess.Popen(
+                ["dconf", "write", f"/org/gnome/shell/extensions/blur-my-shell/{sub}/blur", blur_val]
+            )
+
+    def _on_widgets_toggled(self, row: Adw.SwitchRow, _param):
+        if row.get_active():
+            WIDGETS_AUTOSTART.parent.mkdir(parents=True, exist_ok=True)
+            src = Path("/usr/share/applications/nova-widgets.desktop")
+            if src.exists():
+                shutil.copyfile(src, WIDGETS_AUTOSTART)
+            subprocess.Popen(["nova-widgets"])
+        else:
+            WIDGETS_AUTOSTART.unlink(missing_ok=True)
+            subprocess.Popen(["pkill", "-f", "nova-widgets"])
+
+    def _refresh_wifi(self):
+        def worker():
+            out = run_cmd(["nmcli", "-t", "-f", "SSID,SIGNAL,SECURITY", "dev", "wifi", "list"])
+            GLib.idle_add(self._populate_wifi, out)
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def _populate_wifi(self, out: str):
+        # Reset rows cleanly by rebuilding status message if empty
+        lines = [line for line in out.splitlines() if line.strip()][:5]
+        if not lines:
+            self.wifi_status_row.set_title("No Wi-Fi adapter detected or Wi-Fi disabled (Ethernet may be active)")
+            return
+        summary = ", ".join(line.split(":")[0] or "<Hidden>" for line in lines)
+        self.wifi_status_row.set_title(f"Nearby: {summary}")
+        self.wifi_status_row.set_subtitle("Use 'Open Network Settings' to connect securely.")
+
+    def _on_startup_toggled(self, btn: Gtk.CheckButton):
+        SKIP_FLAG.parent.mkdir(parents=True, exist_ok=True)
+        if btn.get_active():
+            SKIP_FLAG.unlink(missing_ok=True)
+        else:
+            SKIP_FLAG.touch()
+
+    def _go(self, delta: int):
+        if delta > 0 and self.current_idx == len(self.pages) - 1:
+            self.close()
+            return
+        self.current_idx = max(0, min(len(self.pages) - 1, self.current_idx + delta))
+        self.stack.set_visible_child_name(self.pages[self.current_idx])
+        self._sync_nav()
+
+    def _sync_nav(self):
+        self.step_label.set_text(f"Step {self.current_idx + 1} of {len(self.pages)}")
+        self.back_btn.set_sensitive(self.current_idx > 0)
+        self.next_btn.set_label("Finish" if self.current_idx == len(self.pages) - 1 else "Next")
+
+
+class NovaWelcomeApp(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id="org.novalinux.Welcome", flags=Gio.ApplicationFlags.FLAGS_NONE)
+
+    def do_activate(self):
+        win = self.props.active_window
+        if not win:
+            win = NovaWelcomeWindow(self)
+        win.present()
+
+
+def main():
+    if "--autostart" in os.sys.argv and SKIP_FLAG.exists():
+        return
+    app = NovaWelcomeApp()
+    app.run(None)
+
+
+if __name__ == "__main__":
+    main()

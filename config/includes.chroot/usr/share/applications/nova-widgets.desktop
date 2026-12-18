@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=NOVA Desktop Widgets
+Comment=Clock, calendar, and system information widget
+Exec=/usr/local/bin/nova-widgets
+Icon=org.gnome.SystemMonitor
+Terminal=false
+Categories=Utility;System;
+StartupNotify=true
