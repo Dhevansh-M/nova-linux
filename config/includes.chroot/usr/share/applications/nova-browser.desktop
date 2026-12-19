@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Choose Web Browser
+Comment=Install a browser or change the default for web links and HTML
+Exec=/usr/local/bin/nova-browser
+Icon=web-browser
+Categories=Network;Settings;
+Keywords=Internet;Web;Firefox;Chromium;Chrome;Brave;NOVA;
+Terminal=false

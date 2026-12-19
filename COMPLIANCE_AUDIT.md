@@ -5,6 +5,8 @@
 
 NOVA Linux is an independent Debian-based distribution and is not affiliated with or endorsed by Debian.
 
+The package counts below are historical. The 0.2 offline build adds a certifi CA bundle and its license notice. See [third-party notices](THIRD_PARTY_LICENSES.md). Refresh the inventory and review the actual build before public distribution.
+
 ## 1. Audit Scope
 - **Binary Packages Audited:** 1178
 - **Unique Source Packages:** 687

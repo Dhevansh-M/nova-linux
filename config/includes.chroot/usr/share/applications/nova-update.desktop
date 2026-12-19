@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=NOVA Updater
+Comment=Check for new NOVA Linux releases
+Exec=/usr/local/bin/nova-update
+Icon=system-software-update
+Categories=System;Settings;
+Keywords=Update;Upgrade;Release;NOVA;
+Terminal=false

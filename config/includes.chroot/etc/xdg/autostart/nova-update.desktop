@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=NOVA Update Check
+Comment=Check published NOVA releases after login
+Exec=/usr/local/bin/nova-update-watch
+NoDisplay=true
+Terminal=false
+X-GNOME-Autostart-enabled=true

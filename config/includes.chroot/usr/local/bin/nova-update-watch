@@ -1,0 +1,8 @@
+#!/bin/sh
+# Wait until the user session and networking have settled. No resident Python GUI.
+[ -d /run/live/medium ] && exit 0
+sleep 90
+while :; do
+    /usr/local/bin/nova-update --auto
+    sleep 3600
+done

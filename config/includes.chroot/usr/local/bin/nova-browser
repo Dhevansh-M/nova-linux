@@ -1,0 +1,156 @@
+#!/usr/bin/python3 -I
+"""NOVA browser picker. Set associations for the current desktop user."""
+from pathlib import Path
+import os
+import subprocess
+import sys
+
+BROWSERS = [
+    ("Firefox ESR", "firefox-esr.desktop", "firefox-esr"),
+    ("Chromium", "chromium.desktop", "chromium"),
+    ("GNOME Web", "org.gnome.Epiphany.desktop", "epiphany-browser"),
+]
+ASSOCIATIONS = ("x-scheme-handler/http", "x-scheme-handler/https", "text/html", "application/xhtml+xml")
+LIVE = Path("/run/live/medium")
+
+
+def set_default(app, gio):
+    if not app:
+        raise ValueError("The selected web browser could not be found.")
+    old = {mime:gio.AppInfo.get_default_for_type(mime,False) for mime in ASSOCIATIONS}
+    changed = []
+    try:
+        for mime in ASSOCIATIONS:
+            if not app.set_as_default_for_type(mime):
+                raise RuntimeError("Unable to update " + mime)
+            changed.append(mime)
+    except Exception:
+        for mime in changed:
+            if old[mime]:
+                old[mime].set_as_default_for_type(mime)
+        raise
+    return app.get_display_name()
+
+
+def install_package(package):
+    from gi.repository import Gio
+    choices = {pkg:desktop for _,desktop,pkg in BROWSERS}
+    if LIVE.exists() or os.geteuid()==0 or package not in choices:
+        raise ValueError("Install browsers from an installed NOVA user account.")
+    subprocess.run(["sudo","apt-get","update"],check=True)
+    subprocess.run(["sudo","apt-get","--no-remove","install",package,"ca-certificates"],check=True)
+    app = Gio.DesktopAppInfo.new(choices[package])
+    print("Your default browser is now",set_default(app,Gio))
+
+
+def main():
+    import gi
+    gi.require_version("Gtk","4.0")
+    gi.require_version("Adw","1")
+    from gi.repository import Adw,Gio,Gtk
+
+    class Picker(Adw.ApplicationWindow):
+        def __init__(self, app):
+            super().__init__(application=app,title="Choose Web Browser")
+            self.set_default_size(590,485)
+            root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+            self.set_content(root)
+            root.append(Adw.HeaderBar())
+            scroll = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
+            root.append(scroll)
+            self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=16,margin_start=22,
+                               margin_end=22,margin_top=14,margin_bottom=22)
+            scroll.set_child(self.box)
+            self.box.append(Gtk.Label(label="Your web browser",xalign=0,css_classes=["title-1"]))
+            note = ("Firefox is included. Install NOVA to disk to add other browsers." if LIVE.exists()
+                    else "Choose what opens web links and HTML files. Installing a new browser needs internet access.")
+            self.box.append(Gtk.Label(label=note,xalign=0,wrap=True,css_classes=["dim-label"]))
+            self.listing = None
+            self.refresh()
+            self.monitor = Gio.AppInfoMonitor.get()
+            self.signal = self.monitor.connect("changed",lambda *_: self.refresh())
+            self.connect("close-request",self.close_picker)
+
+        def close_picker(self,*args):
+            self.monitor.disconnect(self.signal)
+            return False
+
+        def refresh(self):
+            if self.listing:
+                self.box.remove(self.listing)
+            group = Adw.PreferencesGroup()
+            self.box.append(group)
+            self.listing = group
+            current = Gio.AppInfo.get_default_for_type("x-scheme-handler/https",False)
+            current_id = current.get_id() if current else None
+            choices = list(BROWSERS)
+            ids = {desktop for _,desktop,_ in choices}
+            for app in (Gio.AppInfo.get_all_for_type("x-scheme-handler/https") or []):
+                if (app.get_id() and app.get_id() not in ids and app.should_show()
+                        and (app.get_id() in ("google-chrome.desktop", "brave-browser.desktop", "com.brave.Browser.desktop",
+                                              "com.google.Chrome.desktop", "microsoft-edge.desktop") or
+                             "WebBrowser" in (getattr(app,"get_categories",lambda: "")() or "").split(";"))):
+                    choices.append((app.get_display_name(),app.get_id(),None))
+                    ids.add(app.get_id())
+            for name,desktop,pkg in choices:
+                app = Gio.DesktopAppInfo.new(desktop)
+                if not app and not pkg:
+                    continue
+                active = desktop==current_id
+                row = Adw.ActionRow(title=name, use_markup=False,
+                    subtitle="Default browser" if active else "Installed" if app else "Available from Debian")
+                icon = Gtk.Image(pixel_size=32)
+                if app and app.get_icon():
+                    icon.set_from_gicon(app.get_icon())
+                else:
+                    icon.set_from_icon_name("web-browser-symbolic")
+                row.add_prefix(icon)
+                btn = Gtk.Button(label="Selected" if active else "Make default" if app else "Install & use",
+                                 valign=Gtk.Align.CENTER)
+                btn.set_sensitive(not active and (app is not None or not LIVE.exists()))
+                if active:
+                    btn.add_css_class("suggested-action")
+                btn.connect("clicked",self.choose,app,pkg,name)
+                row.add_suffix(btn)
+                group.add(row)
+            refresh = Gtk.Button(label="Refresh list",halign=Gtk.Align.END,margin_top=10)
+            refresh.connect("clicked",lambda *_: self.refresh())
+            group.set_header_suffix(refresh)
+
+        def choose(self,button,app,pkg,name):
+            if app:
+                try:
+                    set_default(app,Gio)
+                    self.refresh()
+                except Exception as e:
+                    msg = Adw.MessageDialog(transient_for=self,heading="Browser change failed",body=str(e))
+                    msg.add_response("ok","OK")
+                    msg.present()
+            else:
+                msg = Adw.MessageDialog(transient_for=self,heading=f"Install {name}?",
+                         body="Review Debian’s package changes in Terminal. After installation this will be your default web browser.")
+                msg.add_response("cancel","Cancel")
+                msg.add_response("go","Continue")
+                msg.set_default_response("cancel")
+                msg.set_close_response("cancel")
+                msg.connect("response",lambda d,ans: subprocess.Popen(
+                          ["kgx","--","/usr/local/bin/nova-browser","--install",pkg]) if ans=="go" else None)
+                msg.present()
+
+    app = Adw.Application(application_id="org.novalinux.Browser")
+    app.connect("activate",lambda a: (a.props.active_window or Picker(a)).present())
+    app.run([sys.argv[0]])
+
+
+if __name__=="__main__":
+    if len(sys.argv)==3 and sys.argv[1]=="--install":
+        try:
+            install_package(sys.argv[2])
+        except Exception as error:
+            print("Setup stopped.",error)
+            sys.exit(1)
+        finally:
+            if sys.stdin.isatty():
+                input("Press Enter to close.")
+    else:
+        main()

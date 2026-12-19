@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=NOVA Apps
+Exec=/usr/local/bin/nova-apps %f
+TryExec=/usr/local/bin/nova-apps
+Icon=nova-launcher
+Comment=Set up Wine, Waydroid and Darling and open compatible apps
+Terminal=false
+Categories=System;Utility;
+Keywords=Windows;Android;Mac;Wine;APK;Darling;Waydroid;
+MimeType=application/x-ms-dos-executable;application/x-msi;application/vnd.microsoft.portable-executable;application/vnd.android.package-archive;
+StartupNotify=true

@@ -74,3 +74,24 @@ window:backdrop windowcontrols > button {
   background-color: rgba(140, 152, 168, 0.42);
   border-color: rgba(0, 0, 0, 0.08);
 }
+
+/* GTK 4 and libadwaita. Derive tints from the active color scheme. */
+window.csd:not(.maximized):not(.fullscreen) {
+  border-radius: 18px;
+  box-shadow: inset 0 1px rgba(255,255,255,0.28);
+}
+headerbar, .toolbar-view > .top-bar {
+  background-image: linear-gradient(to bottom, alpha(white,0.11), alpha(#77adf5,0.04));
+  box-shadow: inset 0 1px rgba(255,255,255,0.24);
+}
+.navigation-sidebar, .sidebar {
+  background-image: linear-gradient(to bottom, alpha(#89c2ff,0.09), alpha(#a484fc,0.05));
+}
+popover > contents, .boxed-list, .card {
+  border-radius: 16px;
+  box-shadow: inset 0 1px rgba(255,255,255,0.18), 0 3px 12px rgba(6,18,45,0.09);
+}
+.navigation-sidebar > row, .sidebar > row, entry, searchentry { border-radius: 11px; }
+headerbar button:not(.circular):not(.close):not(.minimize):not(.maximize) {
+  border-radius: 12px;
+}

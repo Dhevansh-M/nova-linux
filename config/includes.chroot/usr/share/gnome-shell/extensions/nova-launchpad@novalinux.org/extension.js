@@ -80,6 +80,9 @@ class NovaMenuButton extends PanelMenu.Button {
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
 
         const apps = [
+            ['NOVA Apps', '/usr/local/bin/nova-apps'],
+            ['Choose Web Browser…', '/usr/local/bin/nova-browser'],
+            ['Check for Updates…', '/usr/local/bin/nova-update'],
             ['System Settings', 'gnome-control-center'],
             ['Files', 'nautilus'],
             ['Terminal', 'kgx'],
@@ -94,7 +97,7 @@ class NovaMenuButton extends PanelMenu.Button {
 
         if (GLib.file_test('/run/live/medium', GLib.FileTest.EXISTS)) {
             const installItem = new PopupMenu.PopupMenuItem('Install NOVA Linux...');
-            installItem.connect('activate', () => this._launchApp('calamares-install-debian'));
+            installItem.connect('activate', () => this._launchApp('/usr/local/bin/nova-install'));
             this.menu.addMenuItem(installItem);
         }
 
@@ -156,16 +159,70 @@ export default class NovaLaunchpadExtension extends Extension {
         backBtn.set_child(content);
         backBtn.connect('clicked', () => dialog.popdown());
 
-        const first = dialog._entryBox.get_first_child();
-        if (first && !(first instanceof St.Button)) {
-            dialog._entryBox.remove_child(first);
-        }
         dialog._entryBox.insert_child_at_index(backBtn, 0);
         dialog._novaBackBtn = backBtn;
-        this._buttons.add({dialog, btn: backBtn});
+        const record = {dialog, btn: backBtn};
+        this._buttons.add(record);
+        backBtn.connect('destroy', () => {
+            this._buttons?.delete(record);
+            dialog._novaBackBtn = null;
+        });
+    }
+
+    // Dash to Dock 100 exposes the visible items through Main.overview.dash.
+    // Only react to pointer crossings. No frame timer or persistent polling.
+    _zoomDock() {
+        const icons = Main.overview.dash?.getAppIcons?.() ?? [];
+        const index = this._interface.get_boolean('enable-animations') &&
+            !Main.overview.visible ? icons.findIndex(item => item.hover) : -1;
+        const next = new Map();
+        if (index >= 0) {
+            for (let i = Math.max(0, index - 1); i <= Math.min(icons.length - 1, index + 1); i++) {
+                const actor = icons[i].icon;
+                if (actor?.ease)
+                    next.set(actor, i === index ? 1.22 : 1.07);
+            }
+        }
+        for (const [actor, item] of this._zoomed) {
+            if (next.has(actor))
+                continue;
+            actor.disconnect(item.signal);
+            actor.ease({scale_x: 1, scale_y: 1, translation_y: 0, duration: 145,
+                mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+            this._zoomed.delete(actor);
+        }
+        for (const [actor, scale] of next) {
+            const prev = this._zoomed.get(actor);
+            if (prev?.scale === scale)
+                continue;
+            const signal = prev?.signal ?? actor.connect('destroy', () => this._zoomed.delete(actor));
+            this._zoomed.set(actor, {signal, scale});
+            actor.set_pivot_point(0.5, 0.5);
+            actor.ease({scale_x: scale, scale_y: scale, translation_y: scale > 1.1 ? -5 : -2,
+                duration: 155, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+        }
+    }
+
+    _queueZoom() {
+        if (!this._idle)
+            this._idle = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+                this._idle = 0;
+                this._zoomDock();
+                return GLib.SOURCE_REMOVE;
+            });
     }
 
     enable() {
+        this._zoomed = new Map();
+        this._interface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+        this._animations = this._interface.connect('changed::enable-animations', () => this._queueZoom());
+        this._crossing = global.stage.connect('captured-event', (_stage, event) => {
+            const type = event.type();
+            if (type === Clutter.EventType.ENTER || type === Clutter.EventType.LEAVE)
+                this._queueZoom();
+            return Clutter.EVENT_PROPAGATE;
+        });
+        this._overview = Main.overview.connect('showing', () => this._queueZoom());
         this._injectionManager = new InjectionManager();
         this._buttons = new Set();
 
@@ -175,12 +232,14 @@ export default class NovaLaunchpadExtension extends Extension {
 
         // 2. Add < Back button inside Launchpad AppFolderDialogs (on creation AND popup)
         const self = this;
+        if (!AppDisplay.AppFolderDialog?.prototype?.popup)
+            return;
         this._injectionManager.overrideMethod(
             AppDisplay.AppFolderDialog.prototype,
             '_addFolderNameEntry',
             originalMethod => {
                 return function (...args) {
-                    originalMethod.apply(this, args);
+                    originalMethod?.apply(this, args);
                     self._ensureBackButton(this);
                 };
             }
@@ -198,6 +257,18 @@ export default class NovaLaunchpadExtension extends Extension {
     }
 
     disable() {
+        global.stage.disconnect(this._crossing);
+        Main.overview.disconnect(this._overview);
+        this._interface.disconnect(this._animations);
+        this._interface = null;
+        if (this._idle)
+            GLib.Source.remove(this._idle);
+        this._idle = 0;
+        for (const [actor, item] of this._zoomed) {
+            actor.disconnect(item.signal);
+            actor.ease({scale_x: 1, scale_y: 1, translation_y: 0, duration: 0});
+        }
+        this._zoomed.clear();
         if (this._menuButton) {
             this._menuButton.destroy();
             this._menuButton = null;
@@ -206,7 +277,7 @@ export default class NovaLaunchpadExtension extends Extension {
         this._injectionManager = null;
         if (this._buttons) {
             for (const {dialog, btn} of this._buttons) {
-                if (btn && !btn.is_destroyed) {
+                if (btn && dialog?._novaBackBtn === btn) {
                     btn.destroy();
                 }
                 if (dialog) {

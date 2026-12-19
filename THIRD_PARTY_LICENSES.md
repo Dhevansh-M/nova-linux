@@ -58,3 +58,9 @@ This inventory was generated directly from the **1178** installed Debian package
 | `systemd` | `257.13-1~deb13u1` | Copyleft (GPL/LGPL/AGPL/MPL) | LGPL-2.1+; CC0-1.0; GPL-2 with Linux-syscall-note exception; Expat; public-domain (+1 more) |
 | `uget` | `2.2.3-2+b3` | Copyleft (GPL/LGPL/AGPL/MPL) | LGPL-2.1+; GPL-2+ |
 | `vlc` | `3.0.24-0+deb13u1` | Copyleft (GPL/LGPL/AGPL/MPL) | GPL-2+; LGPL-2.1+; BSD-3-clause; Expat or GPL-2; FSFULLR (+17 more) |
+
+## NOVA 0.2 additions
+
+The offline updater fallback includes the unmodified PEM certificate list from certifi 2025.10.5, extracted from pip's vendored copy, and its [license notice](config/includes.chroot/usr/local/share/nova-roots.LICENSE). The Mozilla public root list is distributed under MPL 2.0. See [certifi](https://github.com/certifi/python-certifi) for sources. SHA-256 of the bundle is `2089fc5a25836401faee99f722460b01b393999746a0fb817943666d6ecc0458`.
+
+Wine, Waydroid, Android system images and Darling are optional installs. Their binaries are not included in this offline ISO.

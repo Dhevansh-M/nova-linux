@@ -1,0 +1,219 @@
+#!/usr/bin/python3 -I
+"""NOVA release checks. Only a user's explicit choice starts an update."""
+from pathlib import Path
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import ssl
+import tempfile
+import time
+from urllib.parse import urlsplit
+from urllib.request import Request, urlopen
+
+REPO = "Dhevansh-M/nova-linux"
+API = f"https://api.github.com/repos/{REPO}/releases?per_page=100"
+WEB = f"https://github.com/{REPO}/releases"
+STATE = Path.home()/".local/state/nova-update"
+LIVE = Path("/run/live/medium")
+MAX_PACKAGE = 64*1024*1024
+DAY = 86400
+
+
+def version(tag):
+    if not isinstance(tag, str) or not re.fullmatch(r"v?[0-9]{1,5}\.[0-9]{1,5}(?:\.[0-9]{1,5})?",tag):
+        return None
+    nums = [int(x) for x in tag.removeprefix("v").split(".")]
+    return tuple((nums+[0])[:3])
+
+
+def installed():
+    import platform
+    info = platform.freedesktop_os_release()
+    value = info.get("VERSION_ID","")
+    if info.get("ID") != "novalinux" or not version(value):
+        raise ValueError("This installation does not identify itself as NOVA Linux.")
+    return value
+
+
+def newest(data, current):
+    if not isinstance(data, list) or version(current) is None:
+        raise ValueError("Unexpected GitHub response or local version.")
+    candidates = []
+    for r in data:
+        if not isinstance(r,dict) or r.get("draft") is not False or r.get("prerelease") is not False:
+            continue
+        tag = version(r.get("tag_name"))
+        if tag and tag > version(current) and r.get("published_at"):
+            candidates.append(r)
+    return max(candidates,key=lambda r:version(r["tag_name"]),default=None)
+
+
+def tls():
+    system = Path("/etc/ssl/certs/ca-certificates.crt")
+    fallback = Path("/usr/local/share/nova-roots.pem")
+    if not system.is_file() and fallback.is_file():
+        return ssl.create_default_context(cafile=str(fallback))
+    return ssl.create_default_context()
+
+
+def request(url):
+    return urlopen(Request(url, headers={"User-Agent":"NOVA-Linux-Updater",
+        "Accept":"application/vnd.github+json" if url==API else "application/octet-stream"}),timeout=20,context=tls())
+
+
+def fetch(current):
+    with request(API) as reply:
+        if urlsplit(reply.geturl()).hostname!="api.github.com" or urlsplit(reply.geturl()).scheme!="https":
+            raise ValueError("Unexpected release server.")
+        raw = reply.read(4*1024*1024+1)
+        if len(raw)>4*1024*1024:
+            raise ValueError("The release list was too large.")
+        return newest(json.loads(raw),current)
+
+
+def package(release):
+    tag = release["tag_name"]
+    if not version(tag):
+        return None
+    filename = "nova-desktop_" + tag.removeprefix("v") + "_all.deb"
+    expected = f"{WEB}/download/{tag}/{filename}"
+    for asset in release.get("assets") or []:
+        if not isinstance(asset,dict):
+            continue
+        size = asset.get("size")
+        if (asset.get("name")==filename and asset.get("state")=="uploaded"
+                and asset.get("browser_download_url")==expected
+                and isinstance(size,int) and 0<size<=MAX_PACKAGE
+                and re.fullmatch(r"sha256:[a-f0-9]{64}",str(asset.get("digest","")))):
+            return asset
+    return None
+
+
+def download(asset, folder):
+    path = folder/asset["name"]
+    h = hashlib.sha256()
+    with request(asset["browser_download_url"]) as req, path.open("xb") as output:
+        origin = urlsplit(req.geturl())
+        if origin.scheme!="https" or origin.hostname not in ("github.com","release-assets.githubusercontent.com",
+                "objects.githubusercontent.com","github-releases.githubusercontent.com"):
+            raise ValueError("Unexpected release asset server.")
+        while chunk := req.read(1024*1024):
+            if output.tell()+len(chunk)>asset["size"]:
+                raise ValueError("Download exceeded the published size.")
+            output.write(chunk)
+            h.update(chunk)
+    if path.stat().st_size!=asset["size"] or "sha256:"+h.hexdigest()!=asset["digest"]:
+        raise ValueError("The package did not match its published SHA-256 digest.")
+    return path
+
+
+def install(tag, expected_digest):
+    if LIVE.exists() or os.geteuid()==0:
+        raise ValueError("Start NOVA Updater from your installed desktop as a regular user.")
+    # Recheck in the new terminal instead of trusting command-line metadata.
+    current = installed()
+    release = fetch(current)
+    asset = package(release) if release else None
+    if not asset or release["tag_name"]!=tag or asset["digest"]!=expected_digest:
+        raise ValueError("The available update changed. Check again.")
+    with tempfile.TemporaryDirectory(prefix="nova-") as tmp:
+        print(f"Downloading NOVA {tag} from {REPO}…",flush=True)
+        path = download(asset,Path(tmp))
+        for name,want in [("Package","nova-desktop"),("Version",tag.removeprefix("v")),("Architecture","all")]:
+            got = subprocess.check_output(["dpkg-deb","--field",str(path),name],text=True).strip()
+            if got!=want:
+                raise ValueError(f"Unexpected package {name}.")
+        print(f"Matched the GitHub release digest.\n{asset['digest']}")
+        print("Installing this package allows it to make administrator-level changes.")
+        if input(f"Install NOVA {tag}? [y/N] ").lower() not in ("y","yes"):
+            return
+        subprocess.run(["sudo","apt-get","--no-remove","install",str(path)],check=True)
+        print("Update complete. Restart NOVA to use the new desktop.")
+
+
+def dialog(kind, message, *args):
+    return subprocess.run(["zenity","--"+kind,"--title=NOVA Updater","--no-markup",
+        "--width=460","--text="+message,*args],stdout=subprocess.PIPE,text=True)
+
+
+def read_state():
+    try:
+        state = json.loads((STATE/"state.json").read_text())
+        if isinstance(state,dict) and isinstance(state.get("last"),(float,int)):
+            return state
+    except (OSError,ValueError):
+        pass
+    return {"last":0}
+
+
+def check(automatic):
+    if automatic and LIVE.exists():
+        return
+    import fcntl
+    STATE.mkdir(mode=0o700,parents=True,exist_ok=True)
+    with (STATE/"check.lock").open("a") as lock:
+        try:
+            fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        except BlockingIOError:
+            if not automatic:
+                dialog("info","Another update check is already open.")
+            return
+        current = installed()
+        state = read_state()
+        if automatic and 0 <= time.time()-state["last"] < DAY:
+            return
+        release = fetch(current)
+        state["last"] = time.time()
+        if release is None:
+            if not automatic:
+                dialog("info",f"You’re running NOVA {current}.\nNo newer stable release was found.")
+        else:
+            tag = release["tag_name"]
+            if not automatic or state.get("skip")!=tag:
+                asset = package(release) if not LIVE.exists() else None
+                text = f"NOVA {tag} is available.\nInstalled version: {current}\n\n"
+                if asset:
+                    text += "Download the desktop update from GitHub? You’ll review it in Terminal before installation."
+                    options = ["--ok-label=Download update","--extra-button=Release notes"]
+                else:
+                    text += "Open the GitHub release page for details. No in-place package is available for this session."
+                    options = ["--ok-label=View release"]
+                reply = dialog("question", text, *options, "--cancel-label=Remind me later",
+                               "--extra-button=Skip this version")
+                extra = reply.stdout.strip()
+                if extra=="Skip this version":
+                    state["skip"]=tag
+                elif extra=="Release notes" or (reply.returncode==0 and not asset):
+                    subprocess.Popen(["gio","open",f"{WEB}/tag/{tag}"])
+                elif reply.returncode==0 and asset:
+                    subprocess.Popen(["kgx","--","/usr/local/bin/nova-update","--install",tag,asset["digest"]])
+        temp = STATE/"new.json"
+        temp.write_text(json.dumps(state))
+        temp.replace(STATE/"state.json")
+
+
+def main():
+    automatic = sys.argv[1:]==["--auto"]
+    terminal = sys.argv[1:2]==["--install"]
+    try:
+        if terminal:
+            install(*sys.argv[2:])
+        else:
+            check(automatic)
+    except (OSError,ValueError,subprocess.SubprocessError) as error:
+        if terminal:
+            print("Update stopped.",error)
+        elif not automatic:
+            dialog("error",f"Could not check NOVA releases.\n{error}\n\nCheck your connection and try again.")
+        return 1
+    finally:
+        if terminal and sys.stdin.isatty():
+            input("Press Enter to close.")
+    return 0
+
+
+if __name__=="__main__":
+    sys.exit(main())

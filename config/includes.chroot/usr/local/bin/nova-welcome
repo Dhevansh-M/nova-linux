@@ -66,7 +66,7 @@ class NovaWelcomeWindow(Adw.ApplicationWindow):
     def __init__(self, app: Adw.Application):
         super().__init__(application=app, title="Welcome to NOVA Linux")
         self.set_default_size(760, 540)
-        self.set_resizable(False)
+        self.set_resizable(True)
 
         self.info = get_system_summary()
         self.pages = ["welcome", "appearance", "network", "updates", "ready"]
@@ -143,7 +143,7 @@ class NovaWelcomeWindow(Adw.ApplicationWindow):
             img.set_pixel_size(96)
             box.append(img)
 
-        heading = Gtk.Label(label="Welcome to NOVA Linux 0.1")
+        heading = Gtk.Label(label="Welcome to NOVA Linux 0.2")
         heading.add_css_class("title-1")
         box.append(heading)
 
@@ -175,7 +175,7 @@ class NovaWelcomeWindow(Adw.ApplicationWindow):
             install_btn = Gtk.Button(label="Install NOVA Linux to Disk")
             install_btn.add_css_class("pill")
             install_btn.set_halign(Gtk.Align.CENTER)
-            install_btn.connect("clicked", lambda *_: subprocess.Popen(["calamares-install-debian"]))
+            install_btn.connect("clicked", lambda *_: subprocess.Popen(["/usr/local/bin/nova-install"]))
             box.append(install_btn)
 
         self.stack.add_named(box, "welcome")
@@ -206,8 +206,14 @@ class NovaWelcomeWindow(Adw.ApplicationWindow):
             title="Auto-hide Bottom Dock",
             subtitle="Hide the dock automatically when windows overlap",
         )
+        dock_row.set_active(run_cmd(["gsettings", "get", "org.gnome.shell.extensions.dash-to-dock", "dock-fixed"]) == "false")
         dock_row.connect("notify::active", self._on_dock_autohide)
         theme_group.add(dock_row)
+        glass = Adw.SwitchRow(title="Liquid Glass", subtitle="Blur the desktop behind supported windows and shell surfaces")
+        glass.set_active(run_cmd(["dconf", "read", "/org/gnome/shell/extensions/blur-my-shell/applications/blur"]) != "false")
+        glass.connect("notify::active", lambda row, _: self._set_glass(row.get_active()))
+        self.glass = glass
+        theme_group.add(glass)
         box.append(theme_group)
 
         perf_group = Adw.PreferencesGroup(title="Hardware Optimization")
@@ -215,6 +221,8 @@ class NovaWelcomeWindow(Adw.ApplicationWindow):
             title="Low-RAM Performance Mode",
             subtitle="Disables shell blur & animations (recommended for 2 GB RAM PCs)",
         )
+        perf_row.set_active(run_cmd(["gsettings", "get", "org.gnome.desktop.interface", "enable-animations"]) == "false")
+        self.glass.set_sensitive(not perf_row.get_active())
         perf_row.connect("notify::active", self._on_perf_mode)
         perf_group.add(perf_row)
         box.append(perf_group)
@@ -223,7 +231,7 @@ class NovaWelcomeWindow(Adw.ApplicationWindow):
 
     def _build_network_page(self):
         box = self._make_page_box()
-        title = Gtk.Label(label="Wi-Fi & Connectivity", xalign=0)
+        title = Gtk.Label(label="Internet & Web Browser", xalign=0)
         title.add_css_class("title-2")
         box.append(title)
 
@@ -244,6 +252,11 @@ class NovaWelcomeWindow(Adw.ApplicationWindow):
         self.wifi_group.add(self.wifi_status_row)
         box.append(self.wifi_group)
 
+        browser = Gtk.Button(label="Choose Web Browser")
+        browser.add_css_class("suggested-action")
+        browser.set_halign(Gtk.Align.START)
+        browser.connect("clicked", lambda *_: subprocess.Popen(["/usr/local/bin/nova-browser"]))
+        box.append(browser)
         self.stack.add_named(box, "network")
 
     def _build_updates_page(self):
@@ -252,9 +265,21 @@ class NovaWelcomeWindow(Adw.ApplicationWindow):
         title.add_css_class("title-2")
         box.append(title)
 
-        group = Adw.PreferencesGroup(title="Package Management (APT)")
+        group = Adw.PreferencesGroup(title="Software")
+        apps = Adw.ActionRow(title="NOVA Apps", subtitle="Windows, Android and experimental Mac app support")
+        launch = Gtk.Button(label="Open")
+        launch.set_valign(Gtk.Align.CENTER)
+        launch.connect("clicked", lambda *_: subprocess.Popen(["/usr/local/bin/nova-apps"]))
+        apps.add_suffix(launch)
+        group.add(apps)
+        nova = Adw.ActionRow(title="NOVA Linux releases", subtitle="Installed systems check GitHub daily and ask before updating.")
+        check = Gtk.Button(label="Check for Updates", valign=Gtk.Align.CENTER)
+        check.connect("clicked", lambda *_: subprocess.Popen(["/usr/local/bin/nova-update"]))
+        nova.add_suffix(check)
+        group.add(nova)
+
         upd_row = Adw.ActionRow(
-            title="Check for System Updates",
+            title="Debian package updates",
             subtitle="Keep Debian Stable security patches and packages up to date",
         )
         upd_btn = Gtk.Button(label="Update Now")
@@ -262,11 +287,12 @@ class NovaWelcomeWindow(Adw.ApplicationWindow):
         upd_btn.connect(
             "clicked",
             lambda *_: subprocess.Popen(
-                ["kgx", "--", "bash", "-c", "sudo apt update && sudo apt upgrade; read -p 'Press Enter to close...'"]
+                ["kgx", "--", "bash", "-c", "sudo apt update && sudo apt install ca-certificates && sudo apt upgrade; read -p 'Press Enter to close...'"]
             ),
         )
         upd_row.add_suffix(upd_btn)
-        group.add(upd_row)
+        if not Path("/run/live/medium").exists():
+            group.add(upd_row)
 
         syn_row = Adw.ActionRow(
             title="Software & Package Manager",
@@ -332,8 +358,15 @@ class NovaWelcomeWindow(Adw.ApplicationWindow):
     def _on_perf_mode(self, row: Adw.SwitchRow, _param):
         low = row.get_active()
         set_gsetting("org.gnome.desktop.interface", "enable-animations", "false" if low else "true")
-        blur_val = "false" if low else "true"
-        for sub in ["panel", "dash-to-dock", "overview", "appfolder"]:
+        self.glass.set_sensitive(not low)
+        if self.glass.get_active() != (not low):
+            self.glass.set_active(not low)
+        else:
+            self._set_glass(not low)
+
+    def _set_glass(self, active):
+        blur_val = "true" if active else "false"
+        for sub in ["panel", "dash-to-dock", "overview", "appfolder", "applications"]:
             subprocess.Popen(
                 ["dconf", "write", f"/org/gnome/shell/extensions/blur-my-shell/{sub}/blur", blur_val]
             )
@@ -402,7 +435,7 @@ def main():
     if "--autostart" in os.sys.argv and SKIP_FLAG.exists():
         return
     app = NovaWelcomeApp()
-    app.run(None)
+    app.run([os.sys.argv[0]])
 
 
 if __name__ == "__main__":

@@ -1,0 +1,76 @@
+#!/usr/bin/python3
+"""Read-only drive check before opening the stock Debian Calamares wrapper."""
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+LIVE = ("/run/live/medium", "/lib/live/mount/medium", "/run/live/findiso", "/cdrom")
+
+
+def walk(node):
+    yield node
+    for child in node.get("children") or []:
+        yield from walk(child)
+
+
+def classify(disk):
+    mounts = [m for n in walk(disk) for m in n.get("mountpoints") or [] if m]
+    if any(m == "/" or any(m == point or m.startswith(point+"/") for point in LIVE) for m in mounts):
+        return "Live system or boot media. Leave this drive alone."
+    if disk.get("ro") in (True, 1, "1"):
+        return "Read-only drive."
+    if disk.get("fstype") in ("iso9660", "udf"):
+        return "Disc image signature detected. Calamares may hide this drive. Verify the model and back up data before changing partitions."
+    if any(n.get("fstype") == "iso9660" for n in walk(disk)):
+        return "Contains an ISO partition. Check that this is not the boot USB."
+    if mounts:
+        return "In use. Close files and unmount target partitions in Disks before installing."
+    if int(disk.get("size") or 0) < 8 * 1024**3:
+        return "Less than 8 GiB. Choose a larger drive."
+    return "Available for inspection in Calamares. Check the model again before installing."
+
+
+def report(disks):
+    lines = []
+    for disk in disks:
+        if disk.get("type") != "disk":
+            continue
+        model = (disk.get("model") or "Unknown drive").strip()
+        size = int(disk.get("size") or 0) / 1024**3
+        lines.append(f"{disk['path']}   •   {model}   •   {size:.1f} GiB\n{classify(disk)}")
+    return "\n\n".join(lines) or "No physical drives detected. Check the connection and rescan."
+
+
+def scan():
+    try:
+        result = subprocess.run(["lsblk", "--json", "--bytes", "--output",
+            "NAME,PATH,TYPE,SIZE,MODEL,RO,FSTYPE,MOUNTPOINTS"], check=True,
+            capture_output=True, text=True, timeout=8)
+        return report(json.loads(result.stdout)["blockdevices"])
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError) as e:
+        return f"Could not read the drive list. {e}"
+
+
+def main():
+    if not Path("/run/live/medium").is_dir():
+        return subprocess.call(["zenity","--info","--text=Boot the NOVA live USB to install NOVA Linux."])
+    while True:
+        text = ("This check does not change any drive.\n\n"+scan()+
+                "\n\nOnly select the intended target in the installer. Keep a backup of important files.")
+        choice = subprocess.run(["zenity","--question","--no-markup","--width=560",
+            "--title=NOVA Linux 0.2 • Drive check", "--text="+text, "--ok-label=Open installer",
+            "--cancel-label=Cancel", "--extra-button=Rescan", "--extra-button=Open Disks"],
+            stdout=subprocess.PIPE, text=True)
+        if choice.stdout.strip() == "Open Disks":
+            subprocess.Popen(["gnome-disks"])
+        elif choice.stdout.strip() == "Rescan":
+            continue
+        elif choice.returncode == 0:
+            return subprocess.call(["/usr/bin/calamares-install-debian"])
+        else:
+            return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
