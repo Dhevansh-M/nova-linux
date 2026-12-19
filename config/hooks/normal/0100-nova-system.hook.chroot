@@ -89,9 +89,42 @@ for unit in localsearch-3.service tracker-miner-fs-3.service; do
     ln -sf /dev/null "/etc/systemd/user/${unit}"
 done
 
-# Configure Calamares branding and desktop launcher if installed
+# Configure Calamares branding, external-disk UEFI fallback, and desktop launcher if installed
 if [ -f /etc/calamares/settings.conf ]; then
     sed -i 's/^branding:.*/branding: nova/' /etc/calamares/settings.conf || true
+fi
+if [ -f /usr/share/calamares/helpers/calamares-bootloader-config ]; then
+    chmod 0755 /usr/share/calamares/helpers/calamares-bootloader-config
+fi
+if [ -f /usr/lib/x86_64-linux-gnu/calamares/modules/bootloader/main.py ]; then
+    python3 - <<'PY' || true
+from pathlib import Path
+p = Path("/usr/lib/x86_64-linux-gnu/calamares/modules/bootloader/main.py")
+txt = p.read_text(encoding="utf-8")
+old = """        else:
+            check_target_env_call([libcalamares.job.configuration["grubInstall"],
+                                   "--target=" + efi_target,
+                                   "--efi-directory=" + efi_directory,
+                                   "--bootloader-id=" + efi_bootloader_id,
+                                   "--force"])"""
+new = """        else:
+            try:
+                check_target_env_call([libcalamares.job.configuration["grubInstall"],
+                                       "--target=" + efi_target,
+                                       "--efi-directory=" + efi_directory,
+                                       "--bootloader-id=" + efi_bootloader_id,
+                                       "--force"])
+            except Exception:
+                check_target_env_call([libcalamares.job.configuration["grubInstall"],
+                                       "--target=" + efi_target,
+                                       "--efi-directory=" + efi_directory,
+                                       "--bootloader-id=" + efi_bootloader_id,
+                                       "--removable",
+                                       "--no-nvram",
+                                       "--force"])"""
+if old in txt and "--no-nvram" not in txt:
+    p.write_text(txt.replace(old, new, 1), encoding="utf-8")
+PY
 fi
 for cal_desktop in /usr/share/applications/calamares-install-debian.desktop /usr/share/applications/install-debian.desktop /usr/share/applications/calamares.desktop; do
     if [ -f "$cal_desktop" ]; then

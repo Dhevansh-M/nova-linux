@@ -62,6 +62,45 @@ EOF
 ln -sf /usr/lib/os-release "${MNT}/squashfs-root/etc/os-release"
 
 # Copy updated scripts, autostart, CSS, extension, dconf, nopasswd, timezone service, Calamares
+mkdir -p "${MNT}/squashfs-root/etc/default/grub.d" "${MNT}/squashfs-root/etc/initramfs-tools" "${MNT}/squashfs-root/usr/share/calamares/helpers"
+cp -f /work/config/includes.chroot/etc/default/grub.d/99-nova-theme.cfg "${MNT}/squashfs-root/etc/default/grub.d/99-nova-theme.cfg"
+cp -f /work/config/includes.chroot/etc/initramfs-tools/modules "${MNT}/squashfs-root/etc/initramfs-tools/modules"
+cp -f /work/config/includes.chroot/usr/share/calamares/helpers/calamares-bootloader-config "${MNT}/squashfs-root/usr/share/calamares/helpers/calamares-bootloader-config"
+cp -f /work/config/includes.chroot/etc/calamares/modules/partition.conf "${MNT}/squashfs-root/etc/calamares/modules/partition.conf"
+
+# External-disk UEFI fallback in Calamares bootloader module
+if [ -f "${MNT}/squashfs-root/usr/lib/x86_64-linux-gnu/calamares/modules/bootloader/main.py" ]; then
+    python3 - "${MNT}/squashfs-root/usr/lib/x86_64-linux-gnu/calamares/modules/bootloader/main.py" <<'PY'
+import sys
+from pathlib import Path
+p = Path(sys.argv[1])
+txt = p.read_text(encoding="utf-8")
+old = """        else:
+            check_target_env_call([libcalamares.job.configuration["grubInstall"],
+                                   "--target=" + efi_target,
+                                   "--efi-directory=" + efi_directory,
+                                   "--bootloader-id=" + efi_bootloader_id,
+                                   "--force"])"""
+new = """        else:
+            try:
+                check_target_env_call([libcalamares.job.configuration["grubInstall"],
+                                       "--target=" + efi_target,
+                                       "--efi-directory=" + efi_directory,
+                                       "--bootloader-id=" + efi_bootloader_id,
+                                       "--force"])
+            except Exception:
+                check_target_env_call([libcalamares.job.configuration["grubInstall"],
+                                       "--target=" + efi_target,
+                                       "--efi-directory=" + efi_directory,
+                                       "--bootloader-id=" + efi_bootloader_id,
+                                       "--removable",
+                                       "--no-nvram",
+                                       "--force"])"""
+if old in txt and "--no-nvram" not in txt:
+    p.write_text(txt.replace(old, new, 1), encoding="utf-8")
+PY
+fi
+
 cp -f /work/config/includes.chroot/usr/local/bin/nova-welcome "${MNT}/squashfs-root/usr/local/bin/nova-welcome"
 cp -f /work/config/includes.chroot/usr/local/bin/nova-session-init "${MNT}/squashfs-root/usr/local/bin/nova-session-init"
 cp -f /work/config/includes.chroot/etc/skel/.config/autostart/nova-session-init.desktop "${MNT}/squashfs-root/etc/skel/.config/autostart/nova-session-init.desktop"
@@ -98,10 +137,13 @@ find \
     "${MNT}/squashfs-root/etc/sudoers.d" \
     "${MNT}/squashfs-root/etc/polkit-1/rules.d" \
     "${MNT}/squashfs-root/etc/calamares" \
+    "${MNT}/squashfs-root/etc/default/grub.d" \
+    "${MNT}/squashfs-root/etc/initramfs-tools" \
+    "${MNT}/squashfs-root/usr/share/calamares/helpers" \
     "${MNT}/squashfs-root/boot/grub/themes/nova" \
     -type f ! -name "*.png" -exec sed -i 's/\r$//' {} +
 
-chmod 0755 "${MNT}/squashfs-root/usr/local/bin/nova-welcome" "${MNT}/squashfs-root/usr/local/bin/nova-session-init"
+chmod 0755 "${MNT}/squashfs-root/usr/local/bin/nova-welcome" "${MNT}/squashfs-root/usr/local/bin/nova-session-init" "${MNT}/squashfs-root/usr/share/calamares/helpers/calamares-bootloader-config"
 chmod 0755 "${MNT}/squashfs-root/usr/share/gnome-shell/extensions/nova-launchpad@novalinux.org"
 chmod 0644 "${MNT}/squashfs-root/usr/share/gnome-shell/extensions/nova-launchpad@novalinux.org"/*
 chmod 0440 "${MNT}/squashfs-root/etc/sudoers.d/99-nova-nopasswd"

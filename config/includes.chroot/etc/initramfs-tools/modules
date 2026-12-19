@@ -1,0 +1,10 @@
+# NOVA Linux initramfs modules for reliable internal and external USB/NVMe booting
+usb_storage
+uas
+xhci_pci
+ehci_pci
+ohci_pci
+uhci_hcd
+sd_mod
+scsi_mod
+nvme
