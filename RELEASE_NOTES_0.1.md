@@ -22,7 +22,7 @@
 - **Installer & Live Session**:
   - Preconfigured live `user` (`user-setup`) and branded **Calamares** installer (`Install NOVA Linux`).
   - Added passwordless (`nopassword`) support: passwordless `sudo`/`polkit` rules and optional empty password in Calamares (`users.conf`).
-  - Added external/portable disk and offline installation support: USB/UAS/NVMe `initramfs` modules, `rootwait`, offline-safe `calamares-bootloader-config`, `partition.conf`, and `--removable --no-nvram` UEFI GRUB fallback.
+  - Added external/portable disk and offline installation support: USB/UAS/NVMe `initramfs` modules, `rootwait`, offline-safe `calamares-bootloader-config`, `partition.conf` (`defaultPartitionTableType: "gpt"`, `efiSystemPartitionSize: 300M`), `welcome.conf` (`requiredStorage: 8`), `gdisk`, `console-setup` (`ckbcomp`), Qt6 QML slideshow modules (`qml6-module-qtquick*`), and `--removable --no-nvram` UEFI GRUB fallback.
 - **Low-RAM Optimizations**:
   - `systemd-zram-generator` (`zstd`), tuned `sysctl` VM settings, disabled background tracker indexing, and automatic Low-RAM Performance Mode for ≤ 2.5 GB RAM (`nova-lowram-tune`).
 - **Open-Source Release Preparation**:
@@ -31,7 +31,7 @@
 ## Release Artifact & Checksum
 
 - **ISO Filename:** `nova-linux-0.1-horizon-amd64.iso`
-- **SHA-256:** `203fa77080dc10564cf630e247315fb3ad7ad205a8fa567984e9af943dfbb03d` (`out/nova-linux-0.1-horizon-amd64.iso.sha256`)
+- **SHA-256:** `0cbbe4481546b6d49ec0afb1e5952d143a0aa2d3b9ec36585b69394baa9fea21` (`out/nova-linux-0.1-horizon-amd64.iso.sha256`)
 
 ## Known Issues & Review Flags
 

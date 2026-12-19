@@ -158,7 +158,7 @@ mount --bind /sys "${MNT}/squashfs-root/sys"
 cp /etc/resolv.conf "${MNT}/squashfs-root/etc/resolv.conf"
 chroot "${MNT}/squashfs-root" bash -c "
     DEBIAN_FRONTEND=noninteractive apt-get update -qq
-    DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends squashfs-tools efibootmgr grub2-common gdisk
+    DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends squashfs-tools efibootmgr grub2-common gdisk console-setup qml6-module-qtquick qml6-module-qtquick-window qml6-module-qtquick-controls qml6-module-qtquick-layouts
     apt-get clean
     rm -rf /var/lib/apt/lists/*
     printf 'tzdata tzdata/Areas select Asia\ntzdata tzdata/Zones/Asia select Kolkata\n' | debconf-set-selections

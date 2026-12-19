@@ -130,3 +130,8 @@ gir1.2-gtk-4.0
 gir1.2-adw-1
 calamares
 calamares-settings-debian
+console-setup
+qml6-module-qtquick
+qml6-module-qtquick-window
+qml6-module-qtquick-controls
+qml6-module-qtquick-layouts
