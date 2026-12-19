@@ -67,6 +67,7 @@ cp -f /work/config/includes.chroot/etc/default/grub.d/99-nova-theme.cfg "${MNT}/
 cp -f /work/config/includes.chroot/etc/initramfs-tools/modules "${MNT}/squashfs-root/etc/initramfs-tools/modules"
 cp -f /work/config/includes.chroot/usr/share/calamares/helpers/calamares-bootloader-config "${MNT}/squashfs-root/usr/share/calamares/helpers/calamares-bootloader-config"
 cp -f /work/config/includes.chroot/etc/calamares/modules/partition.conf "${MNT}/squashfs-root/etc/calamares/modules/partition.conf"
+cp -f /work/config/includes.chroot/etc/calamares/modules/welcome.conf "${MNT}/squashfs-root/etc/calamares/modules/welcome.conf"
 
 # External-disk UEFI fallback in Calamares bootloader module
 if [ -f "${MNT}/squashfs-root/usr/lib/x86_64-linux-gnu/calamares/modules/bootloader/main.py" ]; then
@@ -143,6 +144,7 @@ find \
     "${MNT}/squashfs-root/boot/grub/themes/nova" \
     -type f ! -name "*.png" -exec sed -i 's/\r$//' {} +
 
+chmod 0644 "${MNT}/squashfs-root/etc/systemd/system/nova-timezone.service"
 chmod 0755 "${MNT}/squashfs-root/usr/local/bin/nova-welcome" "${MNT}/squashfs-root/usr/local/bin/nova-session-init" "${MNT}/squashfs-root/usr/share/calamares/helpers/calamares-bootloader-config"
 chmod 0755 "${MNT}/squashfs-root/usr/share/gnome-shell/extensions/nova-launchpad@novalinux.org"
 chmod 0644 "${MNT}/squashfs-root/usr/share/gnome-shell/extensions/nova-launchpad@novalinux.org"/*
@@ -156,7 +158,7 @@ mount --bind /sys "${MNT}/squashfs-root/sys"
 cp /etc/resolv.conf "${MNT}/squashfs-root/etc/resolv.conf"
 chroot "${MNT}/squashfs-root" bash -c "
     DEBIAN_FRONTEND=noninteractive apt-get update -qq
-    DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends squashfs-tools efibootmgr grub2-common
+    DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends squashfs-tools efibootmgr grub2-common gdisk
     apt-get clean
     rm -rf /var/lib/apt/lists/*
     printf 'tzdata tzdata/Areas select Asia\ntzdata tzdata/Zones/Asia select Kolkata\n' | debconf-set-selections

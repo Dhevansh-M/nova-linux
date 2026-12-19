@@ -31,7 +31,7 @@
 ## Release Artifact & Checksum
 
 - **ISO Filename:** `nova-linux-0.1-horizon-amd64.iso`
-- **SHA-256:** `668faf4ad62923d449e7bb42951be8ebf41d40be762b8c2ca0d6b56c6d9d0947` (`out/nova-linux-0.1-horizon-amd64.iso.sha256`)
+- **SHA-256:** `203fa77080dc10564cf630e247315fb3ad7ad205a8fa567984e9af943dfbb03d` (`out/nova-linux-0.1-horizon-amd64.iso.sha256`)
 
 ## Known Issues & Review Flags
 
