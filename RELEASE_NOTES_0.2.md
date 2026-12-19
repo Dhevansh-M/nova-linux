@@ -21,7 +21,7 @@ NOVA Linux is an independent Debian-based distribution and is not affiliated wit
 
 The drive check displays disk sizes, models, active mounts and disc-image signatures. **Rescan** refreshes the results. **Open Disks** lets you inspect the layout. The check itself never modifies storage. Calamares may still hide a disk carrying an ISO signature. Confirm the model and back up important data before making any partition changes.
 
-New installations use normal administrator authentication with a minimum eight-character user password. The live session uses Debian live-config privileges. The ISO does not make changes to an existing installation at startup.
+The installer allows an empty user password. GDM uses Debian PAM nullok for accounts with an empty password. Empty passwords reduce security, and some administrative actions may still require authentication. The live session uses Debian live-config privileges. The ISO does not make changes to an existing installation at startup.
 
 ## Updating after installation
 
@@ -31,8 +31,8 @@ A newer published stable release in [Dhevansh-M/nova-linux](https://github.com/D
 
 ## Image integrity and test status
 
-- File `nova-linux-0.2-horizon-amd64.iso`
-- SHA-256 `a167a896924086f36befd033db3c9ff0f12c9a9dd48f7240b11968926d0a972e`
+- File `nova-linux-0.2-horizon-amd64-nopass.iso`
+- SHA-256 `dcefbab550ebf7c1ff25fc2222dd26cc89f6955fd005cd8ae60de5c3d23fc358`
 - Built offline using the verified 0.1 image from commit `f7bdbe1`. The kernel, initramfs, EFI files and BIOS boot code were retained.
 - Offline tests cover launcher arguments, drive reporting, browser associations and simulated release checks. Archive and checksum validation passed. Physical boot, the installer, rendered graphics, runtime setup, live update checks and a real desktop upgrade still need testing.
 - Public distribution review is pending. The existing [audit](COMPLIANCE_AUDIT.md) covers the earlier package inventory.

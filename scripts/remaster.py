@@ -13,7 +13,7 @@ from squash import Squash
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE_SHA = "0cbbe4481546b6d49ec0afb1e5952d143a0aa2d3b9ec36585b69394baa9fea21"
-NAME = "nova-linux-0.2-horizon-amd64.iso"
+NAME = "nova-linux-0.2-horizon-amd64-nopass.iso"
 FS = "live/filesystem.squashfs"
 SUMS = "sha256sum.txt"
 SECTOR = 2048
