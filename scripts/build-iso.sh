@@ -36,7 +36,7 @@ find "${BUILD_DIR}/config" -type f \( \
     -o -name "*.txt" -o -name "*.plymouth" -o -name "*.script" -o -name "*.desc" \
     -o -name "*.theme" -o -name "00-nova-desktop" -o -name "01-nova-extensions" \
     -o -name "user" -o -name "greeter.dconf-defaults" \
-    -o -name "nova-welcome" -o -name "nova-widgets" -o -name "nova-lowram-tune" -o -name "nova-session-init" \
+    -o -name "nova-update" -o -name "nova-update-watch" -o -name "nova-browser" -o -name "nova-apps" -o -name "nova-install" -o -name "nova-runtime" -o -name "nova-welcome" -o -name "nova-widgets" -o -name "nova-lowram-tune" -o -name "nova-session-init" \
     -o -name "*.service" -o -name "*.rules" -o -name "99-nova-nopasswd" \
     \) -exec sed -i 's/\r$//' {} +
 
@@ -54,9 +54,9 @@ lb config \
     --bootloaders "grub-pc,grub-efi" \
     --debian-installer none \
     --apt-recommends false \
-    --iso-application "NOVA Linux 0.1" \
+    --iso-application "NOVA Linux 0.2" \
     --iso-publisher "NOVA Linux Project" \
-    --iso-volume "NOVA_LINUX_0_1" \
+    --iso-volume "NOVA_LINUX_0_2" \
     --bootappend-live "boot=live components quiet splash timezone=Asia/Kolkata" \
     --memtest none \
     --zsync false \
@@ -90,8 +90,8 @@ if [ -z "${ISO_FILE}" ]; then
     exit 1
 fi
 
-FINAL_ISO="${OUT_DIR}/nova-linux-0.1-horizon-amd64.iso"
+FINAL_ISO="${OUT_DIR}/nova-linux-0.2-horizon-amd64.iso"
 cp -f "${ISO_FILE}" "${FINAL_ISO}"
-sha256sum "${FINAL_ISO}" > "${FINAL_ISO}.sha256"
+(cd "$OUT_DIR" && sha256sum "$(basename "$FINAL_ISO")") > "$FINAL_ISO.sha256"
 echo "[NOVA] Build succeeded: ${FINAL_ISO}"
 ls -lh "${FINAL_ISO}"

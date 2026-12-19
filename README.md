@@ -1,4 +1,4 @@
-# NOVA Linux 0.1 (Horizon)
+# NOVA Linux 0.2 (Horizon)
 
 A lightweight, fast, macOS-inspired desktop Linux distribution built on **Debian 13 Stable (Trixie)** for `x86_64` (`amd64`).
 
@@ -6,12 +6,18 @@ A lightweight, fast, macOS-inspired desktop Linux distribution built on **Debian
 
 ---
 
+## What's new in 0.2
+
+Open the NOVA menu for **Choose Web Browser**, **NOVA Apps** and **Check for Updates**. NOVA Welcome now includes controls for Liquid Glass and a browser picker. The installed desktop checks for newer stable releases on GitHub. The live installer checks drive status before launching Calamares.
+
+See [release notes and testing limits](RELEASE_NOTES_0.2.md) and [how desktop updates work](UPDATES.md).
+
 ## Key Features
 
 - **Base OS**: Debian 13 Stable (`trixie`), APT & dpkg, `systemd`, `NetworkManager`, `PipeWire`, `GRUB 2` (hybrid BIOS + UEFI).
 - **Display Stack**: Wayland preferred (trimmed GNOME Shell 48 + Mutter), with X11 fallback selectable at login.
 - **macOS-Inspired Interface**:
-  - Translucent top menu bar with NOVA launcher menu (`ArcMenu`), centered clock/calendar/notifications, system monitor, clipboard history (`GPaste`), and drive eject indicator.
+  - Translucent top menu bar with NOVA launcher menu (`nova-launchpad`), centered clock/calendar/notifications, system monitor, clipboard history (`GPaste`), and drive eject indicator.
   - Centered floating bottom dock (`Dash to Dock`).
   - `Nova-Light` and `Nova-Dark` GTK3/GTK4/Shell themes with rounded window corners, subtle blur (`Blur my Shell`), and circular left-aligned traffic-light window controls.
   - Launchpad app folders enhanced with a `< Back` button (`nova-launchpad@novalinux.org`).
@@ -29,22 +35,22 @@ A lightweight, fast, macOS-inspired desktop Linux distribution built on **Debian
 
 ### 1. Download & Verify the ISO
 
-Verify the integrity of `nova-linux-0.1-horizon-amd64.iso` against `nova-linux-0.1-horizon-amd64.iso.sha256`:
+Verify the integrity of `nova-linux-0.2-horizon-amd64.iso` against `nova-linux-0.2-horizon-amd64.iso.sha256`:
 
 On Windows (PowerShell):
 ```powershell
-Get-FileHash .\out\nova-linux-0.1-horizon-amd64.iso -Algorithm SHA256
-Get-Content .\out\nova-linux-0.1-horizon-amd64.iso.sha256
+Get-FileHash .\out\nova-linux-0.2-horizon-amd64.iso -Algorithm SHA256
+Get-Content .\out\nova-linux-0.2-horizon-amd64.iso.sha256
 ```
 
 On Linux / macOS:
 ```bash
-sha256sum -c nova-linux-0.1-horizon-amd64.iso.sha256
+sha256sum -c nova-linux-0.2-horizon-amd64.iso.sha256
 ```
 
 ### 2. Boot on Real Hardware (USB) or a Virtual Machine
 
-- **USB Flash Drive**: Flash the hybrid ISO using **Rufus** (DD mode), **balenaEtcher**, or `dd if=nova-linux-0.1-horizon-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync`.
+- **USB Flash Drive**: Flash the hybrid ISO using **Rufus** (DD mode), **balenaEtcher**, or `dd if=nova-linux-0.2-horizon-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync`.
 - **VMware Workstation / Player**:
   - Guest OS: **Linux → Debian 13.x 64-bit**
   - Memory: `4096 MB` recommended (`2048 MB` minimum)
@@ -65,7 +71,20 @@ sha256sum -c nova-linux-0.1-horizon-amd64.iso.sha256
 
 ## Building from Source
 
-Requires Docker (with `--privileged` loop-mount support):
+### Offline build from the verified 0.1 ISO
+
+Run from the project root with Python 3.12 or later. The builder uses Git for Windows' libzstd.dll or a system libzstd on Linux. It accepts only the specific base ISO with SHA-256 `0cbbe4481546b6d49ec0afb1e5952d143a0aa2d3b9ec36585b69394baa9fea21`. The original is opened read-only. The resulting ISO and checksum go under `out/`.
+
+```powershell
+python -B -m unittest discover -s tests -v
+python -B scripts/remaster.py ".\out\nova-linux-0.1-horizon-amd64.iso"
+```
+
+This remaster retains the original bootloader, kernel and Debian packages. It applies NOVA desktop and installer file changes only. For a different base or package set, use the full build. The historical patch-01.sh and patch-iso.sh are for earlier images.
+
+### Full build
+
+The full build requires Docker with privileged loop-mount support and access to the Debian mirrors. The output and hash will differ from the offline build.
 
 ```powershell
 .\scripts\build-iso.ps1

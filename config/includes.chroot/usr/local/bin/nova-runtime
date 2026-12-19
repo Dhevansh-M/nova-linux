@@ -1,0 +1,66 @@
+#!/usr/bin/python3
+"""Interactive runtime setup from NOVA Apps. Never run downloaded apps as root."""
+from pathlib import Path
+import os
+import subprocess
+import sys
+
+
+def run(*args):
+    subprocess.run(args, check=True)
+
+
+def setup(target):
+    if Path("/run/live/medium").exists():
+        raise RuntimeError("Install NOVA to disk before adding runtimes. The live session is temporary.")
+    if os.geteuid() == 0:
+        raise RuntimeError("Run setup as your desktop user.")
+    if target == "windows":
+        print("Wine uses Debian packages. Adding i386 enables 32-bit applications.")
+        run("sudo", "dpkg", "--add-architecture", "i386")
+        run("sudo", "apt-get", "update")
+        run("sudo", "apt-get", "install", "wine", "wine64", "wine32:i386", "fonts-wine", "ca-certificates")
+        run("wine", "--version")
+    elif target == "android":
+        if not os.environ.get("WAYLAND_DISPLAY"):
+            raise RuntimeError("Sign out and choose the GNOME Wayland session first.")
+        print("Waydroid needs Debian trixie-backports and downloads an Android image.")
+        if not Path("/etc/ssl/certs/ca-certificates.crt").is_file():
+            run("sudo", "apt-get", "update")
+            run("sudo", "apt-get", "install", "ca-certificates")
+        sources = Path("/etc/apt/sources.list.d")
+        apt_files = [Path("/etc/apt/sources.list"), *sources.glob("*.list"), *sources.glob("*.sources")]
+        if not any("trixie-backports" in line and not line.lstrip().startswith("#")
+                   for f in apt_files if f.is_file() for line in f.read_text().splitlines()):
+            target_file = sources / "nova-waydroid.list"
+            if target_file.exists():
+                raise RuntimeError(f"Check the existing {target_file} before retrying.")
+            subprocess.run(["sudo", "tee", str(target_file)], check=True, text=True,
+                           input="deb https://deb.debian.org/debian trixie-backports main\n")
+        run("sudo", "apt-get", "update")
+        run("sudo", "apt-get", "install", "-t", "trixie-backports", "waydroid")
+        # This kernel supplies the legacy binder module without binderfs.
+        # Do not unload an active module or change another container's devices.
+        run("sudo", "modprobe", "binder_linux", "devices=binder,hwbinder,vndbinder")
+        run("udevadm", "settle", "--timeout=10")
+        nodes = [Path("/dev") / name for name in ("binder", "hwbinder", "vndbinder")]
+        if not all(p.is_char_device() for p in nodes) and "binder" not in Path("/proc/filesystems").read_text():
+            raise RuntimeError("Binder devices are incomplete. Restart NOVA and retry Android setup.")
+        if not Path("/var/lib/waydroid/waydroid.cfg").is_file():
+            run("sudo", "waydroid", "init")
+        run("sudo", "systemctl", "enable", "--now", "waydroid-container.service")
+        print("In NOVA Apps choose Start Android. Wait for the home screen before installing an APK.")
+    else:
+        raise ValueError("Choose windows or android.")
+
+
+if __name__ == "__main__":
+    try:
+        setup(sys.argv[1])
+        print("Setup completed. Refresh NOVA Apps.")
+    except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
+        print(f"Setup stopped. {error}")
+        sys.exit(1)
+    finally:
+        if sys.stdin.isatty():
+            input("Press Enter to close.")

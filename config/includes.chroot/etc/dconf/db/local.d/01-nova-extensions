@@ -7,15 +7,20 @@ dock-fixed=true
 extend-height=false
 autohide=false
 intellihide=true
-dash-max-icon-size=44
+dash-max-icon-size=52
+always-center-icons=true
+height-fraction=0.90
+animation-time=0.20
+show-delay=0.10
+hide-delay=0.24
+dance-urgent-applications=true
 icon-size-fixed=false
 custom-theme-shrink=true
-transparency-mode='FIXED'
-background-opacity=0.0
+transparency-mode='DEFAULT'
 show-apps-at-top=false
 show-mounts=true
 show-trash=true
-running-indicator-style='DOTS'
+running-indicator-style='DOT'
 click-action='minimize-or-previews'
 middle-click-action='launch'
 apply-custom-theme=false
@@ -26,14 +31,19 @@ settings-version=2
 [org/gnome/shell/extensions/blur-my-shell/panel]
 blur=true
 static-blur=true
+customize=true
+override-background=false
 sigma=24
 brightness=0.85
 
 [org/gnome/shell/extensions/blur-my-shell/dash-to-dock]
 blur=true
+customize=true
+override-background=false
 sigma=24
 brightness=0.75
 style-dash-to-dock=0
+corner-radius=24
 
 [org/gnome/shell/extensions/blur-my-shell/overview]
 blur=true
@@ -42,6 +52,16 @@ brightness=0.6
 
 [org/gnome/shell/extensions/blur-my-shell/appfolder]
 blur=true
+
+[org/gnome/shell/extensions/blur-my-shell/applications]
+blur=true
+customize=true
+enable-all=true
+dynamic-opacity=true
+opacity=237
+sigma=26
+brightness=0.92
+blacklist=['Plank', 'com.desktop.ding', 'Conky', 'vlc', 'Vlc', 'mpv', 'calamares', 'org.gnome.Screenshot', 'WaydroidWindow', 'Waydroid']
 
 [org/gnome/shell/extensions/arcmenu]
 menu-button-icon='Custom_Icon'

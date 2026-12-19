@@ -13,3 +13,4 @@ __pycache__/
 *.pyc
 .DS_Store
 Thumbs.db
+out/v0.1-correction/

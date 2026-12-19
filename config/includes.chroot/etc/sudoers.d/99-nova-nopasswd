@@ -1,2 +1,2 @@
-# Allow sudo group passwordless sudo in NOVA Linux
-%sudo ALL=(ALL:ALL) NOPASSWD: ALL
+# Debian live-config grants the live user temporary elevation.
+# On an installed system use Debian's normal sudo authentication.

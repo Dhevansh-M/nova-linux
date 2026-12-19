@@ -79,3 +79,17 @@ headerbar:backdrop button.titlebutton.maximize {
   background-color: rgba(148, 163, 184, 0.45);
   border-color: rgba(0, 0, 0, 0.08);
 }
+
+/* Light-catching title bars, menus and sidebars */
+headerbar, headerbar:backdrop {
+  background-color: rgba(244, 249, 255,0.94);
+  background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.72), rgba(215, 231, 250, 0.52));
+  box-shadow: inset 0 1px rgba(255,255,255,0.84);
+  color: #13223c;
+}
+popover, menu, .sidebar {
+  background-color: rgba(244, 249, 255,0.94);
+  color: #13223c;
+}
+popover, menu, .csd decoration { border-radius: 15px; }
+button:not(.titlebutton), entry { border-radius: 10px; }

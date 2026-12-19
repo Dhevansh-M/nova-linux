@@ -7,7 +7,7 @@ param(
 $ErrorActionPreference = "Stop"
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 if ([string]::IsNullOrWhiteSpace($IsoPath)) {
-    $IsoPath = Join-Path $RepoRoot "out\nova-linux-0.1-horizon-amd64.iso"
+    $IsoPath = Join-Path $RepoRoot "out\nova-linux-0.2-horizon-amd64.iso"
 }
 
 if (-not (Test-Path $IsoPath)) {

@@ -1,11 +1,13 @@
 [Unit]
-Description=NOVA Linux Live Timezone Enforcement (Asia/Kolkata)
+Description=NOVA desktop defaults and live timezone
 After=live-config.service
-ConditionPathExists=/run/live/medium
+Before=display-manager.service
 
 [Service]
 Type=oneshot
-ExecStart=/bin/sh -c 'echo "Asia/Kolkata" > /etc/timezone && ln -sf /usr/share/zoneinfo/Asia/Kolkata /etc/localtime && timedatectl set-timezone Asia/Kolkata 2>/dev/null || true'
+ExecStart=/usr/bin/touch /etc/dconf/db/local.d
+ExecStart=/usr/bin/dconf update
+ExecStart=/bin/sh -c 'test -d /run/live/medium || exit 0; echo "Asia/Kolkata" > /etc/timezone && ln -sf /usr/share/zoneinfo/Asia/Kolkata /etc/localtime && timedatectl set-timezone Asia/Kolkata 2>/dev/null || true'
 RemainAfterExit=yes
 
 [Install]

@@ -1,4 +1,4 @@
-# NOVA Linux 1.0 (Horizon) - Debian 13 Stable (Trixie) Package List
+# NOVA Linux 0.2 (Horizon) - Debian 13 Stable (Trixie) Package List
 
 # Core System, Boot & Hardware
 linux-image-amd64
@@ -72,6 +72,7 @@ polkitd
 pkexec
 dconf-cli
 zenity
+ca-certificates
 gnome-tweaks
 
 # macOS-Inspired GNOME Shell Extensions

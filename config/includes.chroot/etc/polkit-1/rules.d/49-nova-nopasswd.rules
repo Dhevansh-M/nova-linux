@@ -1,6 +1,1 @@
-/* Allow members of sudo group to authenticate administrative actions without a password */
-polkit.addRule(function(action, subject) {
-    if (subject.isInGroup("sudo")) {
-        return polkit.Result.YES;
-    }
-});
+// Leave authorization to Debian. live-config supplies live-only rules.

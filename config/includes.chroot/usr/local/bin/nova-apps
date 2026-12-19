@@ -1,0 +1,220 @@
+#!/usr/bin/python3
+"""NOVA Apps. Set up optional compatibility layers and launch trusted local files."""
+import os
+from pathlib import Path
+import plistlib
+import shutil
+import subprocess
+import sys
+import threading
+
+RUNTIMES = {
+    "windows": ("Windows", "wine", "Open EXE or MSI", "computer-symbolic"),
+    "android": ("Android", "waydroid", "Install APK", "phone-symbolic"),
+    "mac": ("Mac", "darling", "Open .app", "application-x-executable-symbolic"),
+}
+TYPES = {".exe": "windows", ".msi": "windows", ".apk": "android", ".app": "mac"}
+GUIDE = "https://docs.darlinghq.org/build-instructions.html"
+
+
+def runtime(key):
+    found = shutil.which(RUNTIMES[key][1])
+    if not found and key == "mac":
+        found = shutil.which("/opt/darling/bin/darling")
+    return found
+
+
+def mac_executable(bundle):
+    contents = bundle / "Contents"
+    metadata = contents / "Info.plist"
+    if not metadata.is_file() or metadata.stat().st_size > 4*1024*1024:
+        raise ValueError("Select a Mac application bundle with a valid Info.plist.")
+    try:
+        info = plistlib.loads(metadata.read_bytes())
+        name = info.get("CFBundleExecutable")
+    except Exception as error:
+        raise ValueError("Cannot read this bundle's Info.plist.") from error
+    if not isinstance(name, str) or not name or name in (".","..") or Path(name).name != name:
+        raise ValueError("Invalid executable name in the Mac application.")
+    executable = (contents / "MacOS" / name).resolve(strict=True)
+    if not executable.is_relative_to(bundle.resolve()) or not executable.is_file():
+        raise ValueError("The Mac executable must be inside the selected bundle.")
+    return executable
+
+
+def launch_args(key, path):
+    path = Path(path).absolute()
+    ext = path.suffix.lower()
+    if TYPES.get(ext) != key:
+        raise ValueError("Select a compatible EXE, MSI, APK or .app bundle.")
+    tool = runtime(key)
+    if not tool:
+        raise ValueError(f"Set up {RUNTIMES[key][1]} first.")
+    if key == "mac":
+        return [tool, str(mac_executable(path))]
+    if not path.is_file():
+        raise ValueError("The selected file is missing or unreadable.")
+    if key == "android":
+        if not os.environ.get("WAYLAND_DISPLAY"):
+            raise ValueError("Waydroid needs a Wayland session.")
+        return [tool, "app", "install", str(path)]
+    if ext == ".msi":
+        return [tool, "msiexec", "/i", str(path)]
+    return [tool, str(path)]
+
+
+def main():
+    import gi
+    gi.require_version("Gtk", "4.0")
+    gi.require_version("Adw", "1")
+    from gi.repository import Gtk, Adw, Gio, GLib
+
+    class Apps(Adw.ApplicationWindow):
+        def __init__(self, app):
+            super().__init__(application=app, title="NOVA Apps")
+            self.set_default_size(730, 540)
+            root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+            self.set_content(root)
+            root.append(Adw.HeaderBar())
+            scroll = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
+            root.append(scroll)
+            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18,
+                          margin_top=16, margin_bottom=24, margin_start=22, margin_end=22)
+            scroll.set_child(box)
+            box.append(Gtk.Label(label="NOVA Apps", xalign=0, css_classes=["title-1"]))
+            live = Path("/run/live/medium").exists()
+            note = ("Install NOVA to disk to set up optional runtimes." if live else
+                    "Set up a runtime once, then open a trusted app. Downloads need internet access.")
+            box.append(Gtk.Label(label=note, wrap=True, xalign=0, css_classes=["dim-label"]))
+            self.rows = {}
+            group = Adw.PreferencesGroup()
+            box.append(group)
+            for key, (title, engine, action, icon) in RUNTIMES.items():
+                row = Adw.ActionRow(title=title, use_markup=False)
+                row.add_prefix(Gtk.Image(icon_name=icon, pixel_size=26))
+                setup = Gtk.Button(label="Setup guide" if key=="mac" else "Set up",
+                                   valign=Gtk.Align.CENTER)
+                setup.connect("clicked", self.configure, key)
+                setup.set_sensitive(not live or key=="mac")
+                row.add_suffix(setup)
+                launch = Gtk.Button(label=action, valign=Gtk.Align.CENTER, css_classes=["suggested-action"])
+                launch.connect("clicked", self.pick, key)
+                row.add_suffix(launch)
+                self.rows[key] = (row, launch, setup)
+                group.add(row)
+            buttons = Gtk.Box(spacing=10)
+            box.append(buttons)
+            self.android = Gtk.Button(label="Start Android")
+            self.android.connect("clicked", lambda *_: self.run([runtime("android"), "show-full-ui"]))
+            buttons.append(self.android)
+            refresh = Gtk.Button(label="Refresh")
+            refresh.connect("clicked", self.refresh)
+            buttons.append(refresh)
+            self.status = Gtk.Label(wrap=True, selectable=True, xalign=0)
+            box.append(self.status)
+            self.refresh()
+
+        def refresh(self,*_):
+            for key, (row, launch, setup) in self.rows.items():
+                engine = RUNTIMES[key][1].capitalize()
+                found = bool(runtime(key))
+                state = "Detected" if found else "Not installed"
+                if key == "android":
+                    if not os.environ.get("WAYLAND_DISPLAY"):
+                        state, found = "Needs Wayland", False
+                    elif found and not Path("/var/lib/waydroid/waydroid.cfg").exists():
+                        state, found = "Finish setup", False
+                    self.android.set_sensitive(found)
+                hint = {"windows":"Compatibility varies by app.",
+                        "android":"Start Android first. Use x86 or universal APKs.",
+                        "mac":"Experimental. Many Mac apps may not work."}[key]
+                row.set_subtitle(f"{engine} · {state}\n{hint}")
+                launch.set_sensitive(found)
+                if key != "mac":
+                    setup.set_label("Repair" if found else "Set up")
+
+        def ask(self, title, text, label, callback):
+            dialog = Adw.MessageDialog(transient_for=self, heading=title, body=text)
+            dialog.add_response("cancel", "Cancel")
+            dialog.add_response("yes", label)
+            dialog.set_default_response("cancel")
+            dialog.set_close_response("cancel")
+            dialog.connect("response", lambda d, answer: callback() if answer=="yes" else None)
+            dialog.present()
+
+        def configure(self, _, key):
+            if key == "mac":
+                Gio.AppInfo.launch_default_for_uri(GUIDE,None)
+                return
+            detail = ("Enable i386 and install 32-bit and 64-bit Wine packages." if key=="windows" else
+                      "Enable Debian backports if needed, install Waydroid, download Android and enable its container service.")
+            self.ask("Set up " + RUNTIMES[key][0] + " apps?", detail +
+                     "\nReview package changes in Terminal, then click Refresh here.",
+                     "Continue", lambda: self.run(["kgx", "--", "/usr/local/bin/nova-runtime", key]))
+
+        def pick(self, _, key):
+            mac = key=="mac"
+            chooser = Gtk.FileChooserNative.new(RUNTIMES[key][2], self,
+                      Gtk.FileChooserAction.SELECT_FOLDER if mac else Gtk.FileChooserAction.OPEN,
+                      "Select", "Cancel")
+            if not mac:
+                mask = Gtk.FileFilter()
+                mask.set_name(RUNTIMES[key][0]+" apps")
+                for suffix, platform in TYPES.items():
+                    if platform==key:
+                        mask.add_suffix(suffix[1:])
+                chooser.add_filter(mask)
+            def chosen(dialog, response):
+                if response==Gtk.ResponseType.ACCEPT:
+                    selection = dialog.get_file()
+                    if selection:
+                        self.open_file(key, selection.get_path())
+                dialog.destroy()
+            chooser.connect("response", chosen)
+            self.chooser = chooser
+            chooser.show()
+
+        def open_file(self, key, filename):
+            try:
+                if not filename or key not in RUNTIMES:
+                    raise ValueError("Choose a supported local application.")
+                args = launch_args(key,filename)
+                action = "Install" if key=="android" else "Run"
+                self.ask(action+" this application?",str(filename) +
+                         "\n\nOnly continue if you trust the publisher. Apps may access your files.",
+                         action,lambda:self.run(args))
+            except (ValueError,OSError) as e:
+                self.status.set_text(str(e))
+
+        def run(self, args):
+            self.status.set_text("Starting…")
+            def finished(text):
+                self.status.set_text(text)
+                self.refresh()
+                return False
+            def worker():
+                try:
+                    proc = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+                                            text=True, errors="replace")
+                    tail = ""
+                    for line in proc.stderr:
+                        tail = (tail+line)[-550:]
+                    code = proc.wait()
+                    text = ("Finished." if code==0 else f"Exited with status {code}. {tail.strip()}")
+                except (OSError,TypeError) as error:
+                    text = str(error)
+                GLib.idle_add(finished,text)
+            threading.Thread(target=worker,daemon=True).start()
+
+    def activate(app):
+        win = app.props.active_window or Apps(app)
+        win.present()
+        if len(sys.argv)==2:
+            win.open_file(TYPES.get(Path(sys.argv[1]).suffix.lower()),sys.argv[1])
+    app = Adw.Application(application_id="org.novalinux.Apps", flags=Gio.ApplicationFlags.NON_UNIQUE)
+    app.connect("activate",activate)
+    app.run([sys.argv[0]])
+
+
+if __name__ == "__main__":
+    main()
