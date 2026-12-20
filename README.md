@@ -1,100 +1,68 @@
-# NOVA Linux 0.2 (Horizon)
+# NOVA Linux 0.3 (Horizon)
 
-A lightweight, fast, macOS-inspired desktop Linux distribution built on **Debian 13 Stable (Trixie)** for `x86_64` (`amd64`).
+A macOS-inspired Linux desktop based on **Debian 13 (Trixie)** for x86-64 PCs.
 
-> **Disclaimer:** NOVA Linux is an independent Debian-based distribution and is not affiliated with or endorsed by Debian.
+> NOVA Linux is an independent Debian-based distribution and is not affiliated with or endorsed by Debian.
 
----
+## What's new
 
-## What's new in 0.2
+- **Software Sources** diagnoses DNS and APT package policy. Repair backs up the main source list and refreshes official Debian repositories.
+- **Passwordless installation** remains available in Calamares. The installer disables password dictionary checks. Empty passwords reduce security.
+- **Desktop** features stronger dock magnification, Liquid Glass styling and automatic low-RAM mode on systems with up to 4 GiB of RAM.
+- **NOVA Apps** offers optional Wine and Waydroid setup and experimental Mac app launching. Compatibility varies by application.
+- **Browser selection** lets you choose the default browser and install supported Debian browsers.
+- **NOVA Updater** checks stable GitHub releases and offers compatible desktop packages.
 
-Open the NOVA menu for **Choose Web Browser**, **NOVA Apps** and **Check for Updates**. NOVA Welcome now includes controls for Liquid Glass and a browser picker. The installed desktop checks for newer stable releases on GitHub. The live installer checks drive status before launching Calamares.
+See [release notes](RELEASE_NOTES_0.3.md) and [desktop updates](UPDATES.md).
 
-See [release notes and testing limits](RELEASE_NOTES_0.2.md) and [how desktop updates work](UPDATES.md).
+## Install
 
-## Key Features
+Download the ISO and its checksum from the release assets. Verify the download before flashing a USB drive.
 
-- **Base OS**: Debian 13 Stable (`trixie`), APT & dpkg, `systemd`, `NetworkManager`, `PipeWire`, `GRUB 2` (hybrid BIOS + UEFI).
-- **Display Stack**: Wayland preferred (trimmed GNOME Shell 48 + Mutter), with X11 fallback selectable at login.
-- **macOS-Inspired Interface**:
-  - Translucent top menu bar with NOVA launcher menu (`nova-launchpad`), centered clock/calendar/notifications, system monitor, clipboard history (`GPaste`), and drive eject indicator.
-  - Centered floating bottom dock (`Dash to Dock`).
-  - `Nova-Light` and `Nova-Dark` GTK3/GTK4/Shell themes with rounded window corners, subtle blur (`Blur my Shell`), and circular left-aligned traffic-light window controls.
-  - Launchpad app folders enhanced with a `< Back` button (`nova-launchpad@novalinux.org`).
-  - Original vector & procedural wallpapers, icons, GRUB theme, Plymouth boot splash, and GDM3 login screen.
-- **Performance (2 GB RAM minimum, 4 GB recommended)**:
-  - Trimmed GNOME package set (no heavy background tracker indexing).
-  - `systemd-zram-generator` (`zstd` compressed RAM swap) and tuned `sysctl` VM settings.
-  - Automatic Low-RAM Performance Mode for ≤ 2.5 GB RAM systems (`nova-lowram-tune`).
-- **Preinstalled Applications**: Firefox ESR, uGet, LibreOffice (Writer, Calc, Impress), Papers (PDF), GNOME Text Editor, Calculator, Calendar, Nautilus, GNOME Console, System Monitor, Disk Utility, File Roller, Synaptic, VLC, Loupe, Amberol, Blueman, and **NOVA Welcome** + **NOVA Desktop Widgets**.
-- **Graphical Installer**: **Install NOVA Linux** (Calamares) supporting `ext4` and `Btrfs` partitioning.
+On Windows, run PowerShell in the download folder.
 
----
+~~~powershell
+Get-FileHash .\nova-linux-0.3-horizon-amd64.iso -Algorithm SHA256
+Get-Content .\nova-linux-0.3-horizon-amd64.iso.sha256
+~~~
 
-## Installation Instructions
+On Linux, run the following in the download folder.
 
-### 1. Download & Verify the ISO
+~~~bash
+sha256sum -c nova-linux-0.3-horizon-amd64.iso.sha256
+~~~
 
-Verify the integrity of `nova-linux-0.2-horizon-amd64.iso` against `nova-linux-0.2-horizon-amd64.iso.sha256`:
+Use Rufus in DD mode or balenaEtcher to write the ISO to a spare USB drive. Flashing erases the selected USB drive. Boot from it, open **Install NOVA Linux**, and inspect the drive check before selecting the installation target. Back up important data first.
 
-On Windows (PowerShell):
-```powershell
-Get-FileHash .\out\nova-linux-0.2-horizon-amd64.iso -Algorithm SHA256
-Get-Content .\out\nova-linux-0.2-horizon-amd64.iso.sha256
-```
+For a virtual machine, use a 64-bit Debian guest, 4 GiB RAM and at least 20 GiB of storage. BIOS and UEFI boot files are included.
 
-On Linux / macOS:
-```bash
-sha256sum -c nova-linux-0.2-horizon-amd64.iso.sha256
-```
+## Software and updates
 
-### 2. Boot on Real Hardware (USB) or a Virtual Machine
+Open the NOVA menu for **Software Sources**, **NOVA Apps**, **Choose Web Browser** and **Check for Updates**. Runtime setup requires an installed system and internet access. Android requires Wayland and Binder support. Mac compatibility is experimental.
 
-- **USB Flash Drive**: Flash the hybrid ISO using **Rufus** (DD mode), **balenaEtcher**, or `dd if=nova-linux-0.2-horizon-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync`.
-- **VMware Workstation / Player**:
-  - Guest OS: **Linux → Debian 13.x 64-bit**
-  - Memory: `4096 MB` recommended (`2048 MB` minimum)
-  - Storage: `20 GB+`
-  - Firmware: UEFI or BIOS
-- **QEMU (Windows helper)**:
-  ```powershell
-  .\scripts\test-qemu.ps1 -MemoryMB 4096
-  ```
+The updater prompts for newer stable releases. A matching `nova-desktop_VERSION_all.deb` asset enables desktop updates. See [UPDATES.md](UPDATES.md) for publishing details.
 
-### 3. Live Session & Installing to Disk
+## Build from source
 
-- The Live ISO boots through the NOVA GRUB menu into the live desktop (`user` / `live` if prompted).
-- Default live timezone is set to `Asia/Kolkata` (IST) and can be changed in Settings or during installation.
-- Click **Install NOVA Linux** in the dock, application menu, or **NOVA Welcome** to install to disk via Calamares.
+For the offline remaster, install Python 3.12 or later and libzstd. Windows builds use Git for Windows' libzstd.dll. Supply the verified 0.1 ISO with SHA-256 `0cbbe4481546b6d49ec0afb1e5952d143a0aa2d3b9ec36585b69394baa9fea21`.
 
----
-
-## Building from Source
-
-### Offline build from the verified 0.1 ISO
-
-Run from the project root with Python 3.12 or later. The builder uses Git for Windows' libzstd.dll or a system libzstd on Linux. It accepts only the specific base ISO with SHA-256 `0cbbe4481546b6d49ec0afb1e5952d143a0aa2d3b9ec36585b69394baa9fea21`. The original is opened read-only. The resulting ISO and checksum go under `out/`.
-
-```powershell
+~~~powershell
 python -B -m unittest discover -s tests -v
-python -B scripts/remaster.py ".\out\nova-linux-0.1-horizon-amd64.iso"
-```
+python -B scripts/remaster.py "path\to\nova-linux-0.1-horizon-amd64.iso"
+python -B scripts/build-desktop-deb.py --version 0.3
+~~~
 
-This remaster retains the original bootloader, kernel and Debian packages. It applies NOVA desktop and installer file changes only. For a different base or package set, use the full build. The historical patch-01.sh and patch-iso.sh are for earlier images.
+Outputs go to `out/`. The remaster retains the base kernel and Debian packages. The full build requires Docker with privileged loop-mount support and access to Debian mirrors.
 
-### Full build
-
-The full build requires Docker with privileged loop-mount support and access to the Debian mirrors. The output and hash will differ from the offline build.
-
-```powershell
+~~~powershell
 .\scripts\build-iso.ps1
-```
+~~~
 
-## Licensing & Compliance
+Automated checks cover source behavior and image integrity. Boot, installation, live APT transactions and real upgrades still need Linux testing.
 
-- Original NOVA Linux code, configs, and extensions: [LICENSE](LICENSE) (`GPL-3.0-or-later`)
-- Original artwork & wallpapers: `CC-BY-SA-4.0`
-- Third-party Debian packages & copyright inventory: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) and [licenses/](licenses/)
-- Compliance audit & open review items: [COMPLIANCE_AUDIT.md](COMPLIANCE_AUDIT.md)
-- Trademarks & Debian disclaimer: [TRADEMARKS_AND_DISCLAIMER.md](TRADEMARKS_AND_DISCLAIMER.md)
-- Contributing guidelines: [CONTRIBUTING.md](CONTRIBUTING.md)
+## Licensing
+
+- NOVA code and configuration use [GPL-3.0-or-later](LICENSE). Original artwork uses CC-BY-SA-4.0.
+- [Third-party notices](THIRD_PARTY_LICENSES.md) and [package inventory](licenses/).
+- [Compliance audit](COMPLIANCE_AUDIT.md) remains pending human legal review.
+- [Trademarks and disclaimer](TRADEMARKS_AND_DISCLAIMER.md) and [contributing guidelines](CONTRIBUTING.md).
