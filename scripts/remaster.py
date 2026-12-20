@@ -13,7 +13,7 @@ from squash import Squash
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE_SHA = "0cbbe4481546b6d49ec0afb1e5952d143a0aa2d3b9ec36585b69394baa9fea21"
-NAME = "nova-linux-0.2-horizon-amd64.iso"
+NAME = "nova-linux-0.3-horizon-amd64.iso"
 FS = "live/filesystem.squashfs"
 SUMS = "sha256sum.txt"
 SECTOR = 2048
@@ -56,13 +56,13 @@ def changes(s):
         if not path.is_file() or path.suffix in (".png",".svg",".pyc") or "__pycache__" in path.parts:
             continue
         key = path.relative_to(cfg).as_posix()
-        if not (key.startswith(("usr/local/bin/", "usr/local/share/nova-roots.", "usr/share/themes/", "usr/share/gnome-shell/",
+        if not (key.startswith(("etc/apt/sources.list.d/", "usr/local/bin/", "usr/local/share/nova-roots.", "usr/local/share/nova-debian-sources.list", "usr/share/themes/", "usr/share/gnome-shell/",
                                "etc/calamares/branding/", "etc/skel/.config/gtk-", "etc/dconf/db/local.d/"))
-                or key in {"etc/polkit-1/rules.d/49-nova-nopasswd.rules", "etc/sudoers.d/99-nova-nopasswd",
+                or key in {"etc/apt/sources.list", "etc/polkit-1/rules.d/49-nova-nopasswd.rules", "etc/sudoers.d/99-nova-nopasswd",
                            "etc/calamares/modules/users.conf", "etc/modprobe.d/nova-android.conf",
                            "etc/systemd/system/nova-timezone.service", "usr/share/applications/nova-apps.desktop",
                            "usr/share/applications/nova-update.desktop", "etc/xdg/autostart/nova-update.desktop",
-                           "usr/share/applications/nova-browser.desktop",
+                           "usr/share/applications/nova-browser.desktop", "usr/share/applications/nova-software-sources.desktop",
                            "boot/grub/themes/nova/theme.txt"}):
             continue
         data = path.read_bytes().replace(b"\r\n",b"\n")
@@ -74,7 +74,7 @@ def changes(s):
             pass
         changed[key] = (mode,data)
     key = "usr/lib/os-release"
-    changed[key] = (0o644,s.read(key).replace(b"0.1",b"0.2"))
+    changed[key] = (0o644,s.read(key).replace(b"0.1",b"0.3"))
     key = "usr/share/applications/calamares-install-debian.desktop"
     changed[key] = (0o644,s.read(key).replace(b"Exec=calamares-install-debian",b"Exec=/usr/local/bin/nova-install"))
     return changed
@@ -154,12 +154,12 @@ def build(src):
                 for at,n in [(40,32),(574,128)]:
                     p = sector*SECTOR+at
                     text = image[p:p+n].decode(encoding)
-                    image[p:p+n] = text.replace("_0_1","_0_2").replace("0.1","0.2").encode(encoding)
+                    image[p:p+n] = text.replace("_0_1","_0_3").replace("0.1","0.3").encode(encoding)
             files = records(image)
             for path in ("boot/grub/grub.cfg","boot/grub/themes/nova/theme.txt"):
                 _,p,n = files[path]
                 assert b"NOVA Linux 0.1" in image[p:p+n]
-                image[p:p+n] = image[p:p+n].replace(b"NOVA Linux 0.1",b"NOVA Linux 0.2")
+                image[p:p+n] = image[p:p+n].replace(b"NOVA Linux 0.1",b"NOVA Linux 0.3")
             _,p,n = files[SUMS]
             image[p:p+n] = manifest(image,files)
             verify(original,image,edits)

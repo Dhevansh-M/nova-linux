@@ -4,17 +4,17 @@ set -euo pipefail
 echo "[NOVA] Applying NOVA Linux branding and system optimizations..."
 
 # Ensure custom executables and sudoers permissions
-chmod 0755 /usr/local/bin/nova-update /usr/local/bin/nova-update-watch /usr/local/bin/nova-browser /usr/local/bin/nova-apps /usr/local/bin/nova-runtime /usr/local/bin/nova-install /usr/local/bin/nova-welcome /usr/local/bin/nova-widgets /usr/local/bin/nova-lowram-tune /usr/local/bin/nova-session-init
+chmod 0755 /usr/local/bin/nova-sources /usr/local/bin/nova-update /usr/local/bin/nova-update-watch /usr/local/bin/nova-browser /usr/local/bin/nova-apps /usr/local/bin/nova-runtime /usr/local/bin/nova-install /usr/local/bin/nova-welcome /usr/local/bin/nova-widgets /usr/local/bin/nova-lowram-tune /usr/local/bin/nova-session-init
 if [ -f /etc/sudoers.d/99-nova-nopasswd ]; then
     chmod 0440 /etc/sudoers.d/99-nova-nopasswd
 fi
 
 # OS Identity (/etc/os-release + /usr/lib/os-release)
 cat > /usr/lib/os-release <<'EOF'
-PRETTY_NAME="NOVA Linux 0.2 (Horizon)"
+PRETTY_NAME="NOVA Linux 0.3 (Horizon)"
 NAME="NOVA Linux"
-VERSION_ID="0.2"
-VERSION="0.2 (Horizon)"
+VERSION_ID="0.3"
+VERSION="0.3 (Horizon)"
 VERSION_CODENAME=horizon
 ID=novalinux
 ID_LIKE=debian

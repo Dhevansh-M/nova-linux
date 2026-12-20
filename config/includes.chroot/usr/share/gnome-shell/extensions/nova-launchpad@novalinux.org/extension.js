@@ -180,7 +180,7 @@ export default class NovaLaunchpadExtension extends Extension {
             for (let i = Math.max(0, index - 1); i <= Math.min(icons.length - 1, index + 1); i++) {
                 const actor = icons[i].icon;
                 if (actor?.ease)
-                    next.set(actor, i === index ? 1.22 : 1.07);
+                    next.set(actor, i === index ? 1.28 : 1.10);
             }
         }
         for (const [actor, item] of this._zoomed) {
