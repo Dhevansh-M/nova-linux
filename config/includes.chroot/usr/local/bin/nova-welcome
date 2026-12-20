@@ -143,7 +143,7 @@ class NovaWelcomeWindow(Adw.ApplicationWindow):
             img.set_pixel_size(96)
             box.append(img)
 
-        heading = Gtk.Label(label="Welcome to NOVA Linux 0.2")
+        heading = Gtk.Label(label="Welcome to NOVA Linux 0.3")
         heading.add_css_class("title-1")
         box.append(heading)
 
@@ -219,7 +219,7 @@ class NovaWelcomeWindow(Adw.ApplicationWindow):
         perf_group = Adw.PreferencesGroup(title="Hardware Optimization")
         perf_row = Adw.SwitchRow(
             title="Low-RAM Performance Mode",
-            subtitle="Disables shell blur & animations (recommended for 2 GB RAM PCs)",
+            subtitle="Disables shell blur & animations (recommended for PCs with 4 GB RAM or less)",
         )
         perf_row.set_active(run_cmd(["gsettings", "get", "org.gnome.desktop.interface", "enable-animations"]) == "false")
         self.glass.set_sensitive(not perf_row.get_active())

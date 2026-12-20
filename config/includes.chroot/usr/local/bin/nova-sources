@@ -1,0 +1,61 @@
+#!/usr/bin/python3
+"""NOVA Software Sources. Inspect APT and repair the main Debian source list."""
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+SOURCE = "/usr/local/share/nova-debian-sources.list"
+TARGET = "/etc/apt/sources.list"
+
+
+def command(args):
+    return subprocess.run(args, check=True)
+
+
+def repair():
+    if os.geteuid() == 0:
+        raise ValueError("Run this as your desktop user.")
+    print("This replaces the main APT source list with official Debian 13 repositories.")
+    print("Debian verifies repository signatures. A backup will be saved. Other source files are left unchanged.")
+    if input("Continue? [y/N] ").strip().lower() != "y":
+        return
+    if Path(TARGET).exists():
+        command(["sudo", "cp", "--backup=numbered", "-a", TARGET, TARGET + ".nova-backup"])
+    command(["sudo", "install", "-m", "0644", SOURCE, TARGET])
+    command(["sudo", "apt-get", "update", "--error-on=any"])
+    print("APT package lists refreshed.")
+
+
+def main():
+    if sys.argv[1:] == ["--diagnose"]:
+        for args in [["getent", "hosts", "deb.debian.org"], ["apt-cache", "policy"]]:
+            print("\n$", " ".join(args), flush=True)
+            try:
+                subprocess.run(args, timeout=30)
+            except (OSError, subprocess.TimeoutExpired) as e:
+                print(e)
+        if sys.stdin.isatty():
+            input("Press Enter to close.")
+        return
+    if sys.argv[1:] == ["--repair"]:
+        try:
+            repair()
+        except (OSError, ValueError, subprocess.CalledProcessError) as e:
+            print("Repair stopped:", e)
+        finally:
+            if sys.stdin.isatty():
+                input("Press Enter to close.")
+        return
+    result = subprocess.run(["zenity", "--question", "--title=NOVA Software Sources",
+        "--width=480", "--text=Repair the main Debian repository list and refresh package indexes? "
+        "An administrator password may be required. Existing sources will be backed up.",
+        "--ok-label=Repair", "--extra-button=Diagnose", "--cancel-label=Cancel"], stdout=subprocess.PIPE, text=True)
+    if result.stdout.strip() == "Diagnose":
+        subprocess.Popen(["kgx", "--", "/usr/local/bin/nova-sources", "--diagnose"])
+    elif result.returncode == 0:
+        subprocess.Popen(["kgx", "--", "/usr/local/bin/nova-sources", "--repair"])
+
+
+if __name__ == "__main__":
+    main()

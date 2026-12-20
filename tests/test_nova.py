@@ -168,6 +168,15 @@ class AppTests(unittest.TestCase):
             browser.set_default(new,gio)
         gio.AppInfo.get_default_for_type.return_value.set_as_default_for_type.assert_called_once_with("x-scheme-handler/http")
 
+    def test_debian_sources(self):
+        sources = (CHROOT / "etc/apt/sources.list").read_text()
+        template = (CHROOT / "usr/local/share/nova-debian-sources.list").read_text()
+        self.assertEqual(sources, template)
+        for suite in ("trixie", "trixie-updates", "trixie-security"):
+            self.assertIn(suite + " main", sources)
+        self.assertNotIn("cdrom:", sources)
+        self.assertIn("http://security.debian.org/debian-security", sources)
+
     def test_scripts(self):
         for path in BIN.iterdir():
             if path.is_file() and b"python" in path.read_bytes().splitlines()[0]:

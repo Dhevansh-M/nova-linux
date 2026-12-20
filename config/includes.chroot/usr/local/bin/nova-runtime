@@ -36,7 +36,7 @@ def setup(target):
             if target_file.exists():
                 raise RuntimeError(f"Check the existing {target_file} before retrying.")
             subprocess.run(["sudo", "tee", str(target_file)], check=True, text=True,
-                           input="deb https://deb.debian.org/debian trixie-backports main\n")
+                           input="deb http://deb.debian.org/debian trixie-backports main\n")
         run("sudo", "apt-get", "update")
         run("sudo", "apt-get", "install", "-t", "trixie-backports", "waydroid")
         # This kernel supplies the legacy binder module without binderfs.
